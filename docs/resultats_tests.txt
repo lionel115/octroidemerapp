@@ -1,0 +1,26 @@
+tests/test_cas.py::test_cas_sujet[1] PASSED
+tests/test_cas.py::test_cas_sujet[2a] PASSED
+tests/test_cas.py::test_cas_sujet[2b] PASSED
+tests/test_cas.py::test_cas_sujet[3a] PASSED
+tests/test_cas.py::test_cas_sujet[3b] PASSED
+tests/test_cas.py::test_cas_sujet[4a] PASSED
+tests/test_cas.py::test_cas_sujet[4b] PASSED
+tests/test_cas.py::test_cas_5_siren_non_eligible PASSED
+tests/test_cas.py::test_2b_dit_pourquoi PASSED
+tests/test_cas.py::test_3b_expiree PASSED
+tests/test_cas.py::test_4a_prorogation_prise_en_compte PASSED
+tests/test_cas.py::test_4b_expiree_apres_prorogation PASSED
+tests/test_cas.py::test_cellule_fusionnee_cp_26_465 PASSED
+tests/test_cas.py::test_naf_2025_apres_2027 PASSED
+tests/test_cas.py::test_avant_entree_en_vigueur PASSED
+tests/test_cas.py::test_simulation_multi_lignes PASSED
+tests/test_cas.py::test_tarif_modifie_par_cp_26_606 PASSED
+tests/test_cas.py::test_entrees_invalides PASSED
+tests/test_cas.py::test_page_accueil PASSED
+tests/test_cas.py::test_produits_non_eligible_on_s_arrete PASSED
+tests/test_cas.py::test_produits_liste_par_siret PASSED
+tests/test_cas.py::test_produits_filtre_nc_et_caf PASSED
+tests/test_cas.py::test_produits_nc_non_exonere PASSED
+tests/test_cas.py::test_produits_sante_par_naf PASSED
+tests/test_cas.py::test_favicon PASSED
+============================== 25 passed in 0.53s ==============================

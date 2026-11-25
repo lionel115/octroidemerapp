@@ -1,0 +1,1002 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API exonérations d'octroi de mer — Guadeloupe",
+    "description": "Prototype M2 MIAGE. À partir des délibérations de la Région Guadeloupe et du tarif d'octroi de mer 2024, indique si une entreprise est éligible, si un bien est exonéré et combien l'entreprise perd sans dossier.\n\n**Estimation indicative. L'exonération n'est acquise qu'après dépôt d'un dossier auprès de la Région AVANT le dédouanement, puis présentation de l'attestation d'exonération en douane. L'octroi de mer régional (OMR) reste dû dans tous les cas.**",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/entreprises/{siren}/eligibilite": {
+      "get": {
+        "tags": [
+          "Entreprise"
+        ],
+        "summary": "Éligibilité d'une entreprise",
+        "description": "Interroge l'API Recherche d'entreprises : raison sociale, NAF, entreprise active, établissement en\nGuadeloupe, puis vérifie si l'activité figure parmi les activités agréées par la Région.",
+        "operationId": "eligibilite_entreprises__siren__eligibilite_get",
+        "parameters": [
+          {
+            "name": "siren",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "SIREN (9 chiffres, espaces acceptés)",
+              "examples": [
+                "983502774"
+              ],
+              "title": "Siren"
+            },
+            "description": "SIREN (9 chiffres, espaces acceptés)"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Date de référence (défaut : aujourd'hui)",
+              "title": "Date"
+            },
+            "description": "Date de référence (défaut : aujourd'hui)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Eligibilite"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SIREN introuvable"
+          },
+          "422": {
+            "description": "SIREN invalide"
+          }
+        }
+      }
+    },
+    "/entreprises/{siren}/produits": {
+      "get": {
+        "tags": [
+          "Entreprise"
+        ],
+        "summary": "Produits exonérés pour une entreprise (parcours du site)",
+        "description": "Éligibilité de l'entreprise puis, si elle est éligible, la liste des produits exonérés pour son activité :\nlibellé, code NC, taux avec exonération, taux normal, délibération. Filtrée sur un code NC s'il est donné.\nUne activité de santé (NAF 86.xx) reçoit la liste des établissements de santé (CP/25-456).",
+        "operationId": "produits_entreprises__siren__produits_get",
+        "parameters": [
+          {
+            "name": "siren",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "SIREN (9 chiffres) ou SIRET (14 chiffres)",
+              "examples": [
+                "983502774"
+              ],
+              "title": "Siren"
+            },
+            "description": "SIREN (9 chiffres) ou SIRET (14 chiffres)"
+          },
+          {
+            "name": "code_nc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Facultatif : ne garder que ce produit",
+              "title": "Code Nc"
+            },
+            "description": "Facultatif : ne garder que ce produit"
+          },
+          {
+            "name": "valeur_caf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Facultatif : valeur CAF annuelle du produit",
+              "title": "Valeur Caf"
+            },
+            "description": "Facultatif : valeur CAF annuelle du produit"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Date d'importation (défaut : aujourd'hui)",
+              "title": "Date"
+            },
+            "description": "Date d'importation (défaut : aujourd'hui)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "SIREN introuvable"
+          },
+          "422": {
+            "description": "Saisie invalide"
+          }
+        }
+      }
+    },
+    "/exonerations": {
+      "get": {
+        "tags": [
+          "Exonération"
+        ],
+        "summary": "Recherche d'exonération",
+        "description": "Délibérations applicables au bien pour l'activité (ou la catégorie) à la date d'importation, taux appliqué,\ndate de fin, et taux OME du tarif. Explique pourquoi aucune délibération ne s'applique le cas échéant.",
+        "operationId": "recherche_exonerations_get",
+        "parameters": [
+          {
+            "name": "code_nc",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Code NC (8 chiffres, ou 10 pour un code TARIC)",
+              "examples": [
+                "8429 52 10"
+              ],
+              "title": "Code Nc"
+            },
+            "description": "Code NC (8 chiffres, ou 10 pour un code TARIC)"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Date d'importation (AAAA-MM-JJ ou JJ/MM/AAAA)",
+              "examples": [
+                "2026-11-03"
+              ],
+              "title": "Date"
+            },
+            "description": "Date d'importation (AAAA-MM-JJ ou JJ/MM/AAAA)"
+          },
+          {
+            "name": "naf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Code NAF (01.13Z, 0113Z ou NAF 2025)",
+              "examples": [
+                "23.61Z"
+              ],
+              "title": "Naf"
+            },
+            "description": "Code NAF (01.13Z, 0113Z ou NAF 2025)"
+          },
+          {
+            "name": "categorie",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Catégorie sans NAF, ex. ETAB_SANTE",
+              "title": "Categorie"
+            },
+            "description": "Catégorie sans NAF, ex. ETAB_SANTE"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recherche"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Paramètre invalide"
+          }
+        }
+      }
+    },
+    "/simulations": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Simulation du manque à gagner",
+        "description": "Pour une liste de biens (code NC, valeur CAF annuelle) : OM dû sans dossier, OM dû avec dossier, manque à\ngagner et détail par ligne. Économie = valeur CAF × (taux OME − taux appliqué) / 100 ; l'OMR reste dû.",
+        "operationId": "simulation_simulations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeSimulation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Paramètre invalide"
+          }
+        }
+      }
+    },
+    "/deliberations": {
+      "get": {
+        "tags": [
+          "Référentiel"
+        ],
+        "summary": "Liste des délibérations et leur période de vigueur",
+        "operationId": "deliberations_deliberations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": [
+          "Référentiel"
+        ],
+        "summary": "Catégories de bénéficiaires sans code NAF",
+        "operationId": "categories_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Deliberation": {
+        "properties": {
+          "deliberation": {
+            "type": "string",
+            "title": "Deliberation",
+            "examples": [
+              "CP/26-599"
+            ]
+          },
+          "objet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objet"
+          },
+          "nature": {
+            "type": "string",
+            "title": "Nature"
+          },
+          "taux_applique": {
+            "type": "number",
+            "title": "Taux Applique",
+            "description": "Taux d'OME appliqué par la délibération (%)"
+          },
+          "designation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designation"
+          },
+          "beneficiaire": {
+            "type": "string",
+            "title": "Beneficiaire",
+            "description": "Code NAF ou catégorie visé par la ligne"
+          },
+          "date_debut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Debut"
+          },
+          "date_fin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Fin",
+            "description": "Date de fin effective (prorogations comprises)"
+          },
+          "date_fin_initiale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Fin Initiale"
+          },
+          "prorogee_par": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prorogee Par"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deliberation",
+          "nature",
+          "taux_applique",
+          "beneficiaire"
+        ],
+        "title": "Deliberation"
+      },
+      "DemandeSimulation": {
+        "properties": {
+          "naf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naf",
+            "examples": [
+              "23.61Z"
+            ]
+          },
+          "categorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categorie",
+            "description": "Si le bénéficiaire n'a pas de code NAF (ex. ETAB_SANTE)"
+          },
+          "date_importation": {
+            "type": "string",
+            "title": "Date Importation",
+            "examples": [
+              "2026-11-03"
+            ]
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneSimulation"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lignes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_importation",
+          "lignes"
+        ],
+        "title": "DemandeSimulation"
+      },
+      "DetailSimulation": {
+        "properties": {
+          "code_nc": {
+            "type": "string",
+            "title": "Code Nc"
+          },
+          "designation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designation"
+          },
+          "valeur_caf": {
+            "type": "number",
+            "title": "Valeur Caf"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "deliberation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliberation"
+          },
+          "taux_ome": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Ome"
+          },
+          "taux_applique": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Applique"
+          },
+          "taux_omr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Omr"
+          },
+          "om_sans_dossier": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Om Sans Dossier"
+          },
+          "om_avec_dossier": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Om Avec Dossier"
+          },
+          "economie": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Economie"
+          },
+          "explication": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explication"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code_nc",
+          "valeur_caf",
+          "statut",
+          "explication"
+        ],
+        "title": "DetailSimulation"
+      },
+      "Eligibilite": {
+        "properties": {
+          "siren": {
+            "type": "string",
+            "title": "Siren"
+          },
+          "raison_sociale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raison Sociale"
+          },
+          "naf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naf"
+          },
+          "naf_2025": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Naf 2025"
+          },
+          "entreprise_active": {
+            "type": "boolean",
+            "title": "Entreprise Active"
+          },
+          "etablissement_guadeloupe": {
+            "type": "boolean",
+            "title": "Etablissement Guadeloupe"
+          },
+          "codes_postaux": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Codes Postaux"
+          },
+          "activite_eligible": {
+            "type": "boolean",
+            "title": "Activite Eligible"
+          },
+          "categories_possibles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories Possibles"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "nb_biens_exonerables": {
+            "type": "integer",
+            "title": "Nb Biens Exonerables"
+          },
+          "explication": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explication"
+          },
+          "source_donnees": {
+            "type": "string",
+            "title": "Source Donnees",
+            "description": "'api' (temps réel) ou 'cache' (API indisponible)"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "siren",
+          "entreprise_active",
+          "etablissement_guadeloupe",
+          "codes_postaux",
+          "activite_eligible",
+          "categories_possibles",
+          "eligible",
+          "nb_biens_exonerables",
+          "explication",
+          "source_donnees",
+          "avertissement"
+        ],
+        "title": "Eligibilite"
+      },
+      "LigneSimulation": {
+        "properties": {
+          "code_nc": {
+            "type": "string",
+            "title": "Code Nc",
+            "examples": [
+              "8429 52 10"
+            ]
+          },
+          "valeur_caf": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Valeur Caf",
+            "description": "Valeur CAF annuelle importée (€)",
+            "examples": [
+              180000
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code_nc",
+          "valeur_caf"
+        ],
+        "title": "LigneSimulation"
+      },
+      "Recherche": {
+        "properties": {
+          "code_nc": {
+            "type": "string",
+            "title": "Code Nc"
+          },
+          "designation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designation"
+          },
+          "beneficiaire": {
+            "type": "string",
+            "title": "Beneficiaire"
+          },
+          "date_importation": {
+            "type": "string",
+            "title": "Date Importation"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut",
+            "description": "EXONERE, EXONERATION_PARTIELLE ou NON_EXONERE"
+          },
+          "exonere": {
+            "type": "boolean",
+            "title": "Exonere"
+          },
+          "taux_ome": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Ome",
+            "description": "Taux OME normal du tarif (%)"
+          },
+          "taux_omr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Omr",
+            "description": "Taux OMR, dû dans tous les cas (%)"
+          },
+          "source_tarif": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Tarif"
+          },
+          "taux_applique": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Applique",
+            "description": "Taux OME après exonération (%)"
+          },
+          "date_fin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Fin"
+          },
+          "deliberations_applicables": {
+            "items": {
+              "$ref": "#/components/schemas/Deliberation"
+            },
+            "type": "array",
+            "title": "Deliberations Applicables"
+          },
+          "explication": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Explication",
+            "description": "Pourquoi une délibération s'applique, ou pourquoi aucune"
+          },
+          "variantes_tarif": {
+            "items": {
+              "$ref": "#/components/schemas/VarianteTarif"
+            },
+            "type": "array",
+            "title": "Variantes Tarif"
+          },
+          "alertes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alertes"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code_nc",
+          "beneficiaire",
+          "date_importation",
+          "statut",
+          "exonere",
+          "deliberations_applicables",
+          "explication",
+          "variantes_tarif",
+          "alertes",
+          "avertissement"
+        ],
+        "title": "Recherche"
+      },
+      "Simulation": {
+        "properties": {
+          "beneficiaire": {
+            "type": "string",
+            "title": "Beneficiaire"
+          },
+          "date_importation": {
+            "type": "string",
+            "title": "Date Importation"
+          },
+          "om_sans_dossier": {
+            "type": "number",
+            "title": "Om Sans Dossier",
+            "description": "OME + OMR dus sans dossier (€)"
+          },
+          "om_avec_dossier": {
+            "type": "number",
+            "title": "Om Avec Dossier",
+            "description": "OME réduit + OMR dus avec dossier (€)"
+          },
+          "manque_a_gagner": {
+            "type": "number",
+            "title": "Manque A Gagner",
+            "description": "Économie perdue si l'entreprise ne monte pas de dossier (€/an)"
+          },
+          "complet": {
+            "type": "boolean",
+            "title": "Complet",
+            "description": "Faux si une ligne n'a pas pu être chiffrée"
+          },
+          "resume": {
+            "type": "string",
+            "title": "Resume"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/DetailSimulation"
+            },
+            "type": "array",
+            "title": "Lignes"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "beneficiaire",
+          "date_importation",
+          "om_sans_dossier",
+          "om_avec_dossier",
+          "manque_a_gagner",
+          "complet",
+          "resume",
+          "lignes",
+          "avertissement"
+        ],
+        "title": "Simulation"
+      },
+      "VarianteTarif": {
+        "properties": {
+          "code_taric": {
+            "type": "string",
+            "title": "Code Taric"
+          },
+          "ex": {
+            "type": "boolean",
+            "title": "Ex"
+          },
+          "libelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Libelle"
+          },
+          "taux_ome": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Ome"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code_taric",
+          "ex",
+          "source"
+        ],
+        "title": "VarianteTarif"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Entreprise"
+    },
+    {
+      "name": "Exonération"
+    },
+    {
+      "name": "Simulation"
+    },
+    {
+      "name": "Référentiel"
+    }
+  ]
+}

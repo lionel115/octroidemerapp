@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Octroi de mer : vos produits exonérés — Guadeloupe</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#2a1a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -156,32 +156,6 @@
   .ensuite ol { margin: 0; padding-left: 22px; }
   .ensuite li { margin: 3px 0; }
 
-  /* historique */
-  .puces { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
-  .puce { background: #fff; border: 2px solid var(--encre); border-radius: 99px; padding: 5px 12px; font-family: var(--mono); font-size: 14px; color: var(--encre); }
-  .puce.abrogee { border-style: dashed; color: var(--encre-douce); }
-  .puce[aria-pressed=true] { background: var(--jaune); font-weight: 500; }
-  .h-form { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-top: 18px; }
-  .h-form > div { width: 230px; }
-  .reponse { margin: 20px 0 6px; padding: 16px 18px; border-radius: 12px; border: 2px solid var(--encre); font-size: 17px; font-weight: 500; box-shadow: 3px 3px 0 var(--encre); }
-  .reponse.EN_VIGUEUR { background: var(--vert-pale); }
-  .reponse.EXPIREE, .reponse.ABROGEE { background: var(--rouge-pale); }
-  .reponse.PAS_ENCORE, .reponse.INCONNU { background: var(--jaune-pale); }
-  .reponse small { display: block; font-weight: 400; font-size: 14px; margin-top: 4px; color: var(--encre-douce); }
-  .h-objet { margin: 16px 0 4px; font-size: 15px; color: var(--encre-douce); }
-  .frise { list-style: none; margin: 14px 0 0; padding: 0 0 0 4px; }
-  .frise li { position: relative; padding: 0 0 16px 30px; }
-  .frise li::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: -6px; width: 2px; background: var(--trait); }
-  .frise li:last-child::before { display: none; }
-  .frise .pt { position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--encre); background: #fff; }
-  .frise li.PROROGATION .pt, .frise li.FIN_EFFECTIVE .pt { background: var(--jaune); }
-  .frise li.ABROGATION .pt { background: var(--rouge); }
-  .frise li.ENTREE_EN_VIGUEUR .pt { background: var(--vert); }
-  .frise li.ici-l .pt { background: var(--encre); }
-  .frise li.passe { color: var(--encre-douce); }
-  .frise .d { font-family: var(--mono); font-size: 14px; font-weight: 500; margin-right: 8px; }
-  .frise .ici { font-size: 12px; font-weight: 700; background: var(--encre); color: var(--jaune); border-radius: 5px; padding: 1px 6px; }
-
   .avert { font-size: 14px; color: var(--encre-douce); border-left: 4px solid var(--jaune); padding: 4px 0 4px 14px; margin: 0 0 30px; }
   footer .wrap { padding-top: 18px; padding-bottom: 28px; font-size: 13px; color: var(--encre-douce); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
@@ -226,7 +200,8 @@
 
 <header class="wrap">
   <div class="top">
-    <a class="logo" href="/"><img src="favicon.svg" alt="">Simulateur d’exonération d’octroi de mer</a>
+    <a class="logo" href="/"><img src="/favicon.svg" alt="">Simulateur d’exonération d’octroi de mer</a>
+    <a class="doc" href="/docs">Documentation API</a>
   </div>
   <div class="hero">
     <h1 class="titre">Quels produits pouvez-vous importer <span class="surligne">sans octroi de&nbsp;mer&nbsp;?</span></h1>
@@ -273,21 +248,6 @@
     <div id="suite"></div>
   </section>
 
-  <!-- 3. historique (bonus équipe 3) -->
-  <section class="bloc b3" id="historique">
-    <div class="bloc-tete"><span class="num">3</span><h2 class="titre">Historique des délibérations</h2></div>
-    <p class="aide">Abrogations, prorogations… Choisissez une délibération et une date : on vous dit si elle s’appliquait ce jour-là.</p>
-    <div class="puces" id="puces"></div>
-    <p class="aide" style="margin:0;font-size:14px">En pointillés : les 7 délibérations abrogées par l’annexe I d’AP/25-15.</p>
-    <div class="h-form">
-      <div><label for="h-num">Délibération</label><input id="h-num" class="mono" placeholder="CP/25-456" autocomplete="off"></div>
-      <div><label for="h-date">À la date du</label><input id="h-date" type="date"></div>
-      <button type="button" class="btn noir" id="btn-hist">Voir l’historique</button>
-    </div>
-    <div id="err-h" class="erreur cache" role="alert"></div>
-    <div id="h-res" class="cache"></div>
-  </section>
-
   <p class="avert">Estimation indicative. L’exonération n’est acquise qu’avec un dossier déposé auprès de la Région <b>avant</b> le dédouanement, puis l’attestation présentée en douane. L’octroi de mer régional (2,5 %) reste dû dans tous les cas.</p>
 </main>
 
@@ -311,7 +271,6 @@ const montant = (s) => {
 };
 const today = new Date().toISOString().slice(0, 10);
 $('#date').value = today;
-$('#h-date').value = today;
 
 function montrer(sel, msg) { const e = $(sel); e.textContent = msg; e.classList.remove('cache'); }
 function masquer(sel) { $(sel).classList.add('cache'); }
@@ -409,7 +368,6 @@ function afficher(r, cafSaisi, ncSaisi) {
           ${d.prorogee_par ? `<dt>Prorogée</dt><dd>par ${esc(d.prorogee_par)} (fin prévue au ${frDate(d.date_fin_initiale)})</dd>` : ''}
           <dt>Produits</dt><dd>${d.nb_produits} pour votre activité</dd>
         </dl>
-        <button type="button" class="lien" data-hist="${esc(d.numero)}">Historique →</button>
       </div>`).join('')}</div>
       <div class="ensuite"><b class="t">Pour en bénéficier</b><ol>
         <li>Déposez une demande d’exonération auprès de la Région Guadeloupe en citant la délibération.</li>
@@ -433,9 +391,6 @@ function afficher(r, cafSaisi, ncSaisi) {
   });
   const tout = $('#tout');
   if (tout) tout.addEventListener('click', () => { $('#nc').value = ''; $('#caf').value = ''; verifier(); });
-  document.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
-    $('#h-num').value = b.dataset.hist; $('#h-date').value = r.date; voirHistorique(true);
-  }));
   ouvrir();
 }
 
@@ -472,46 +427,6 @@ function ouvrir() {
   $('#resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// ---------- 3. historique (bonus équipe 3)
-$('#btn-hist').addEventListener('click', () => voirHistorique(false));
-$('#h-num').addEventListener('keydown', (e) => { if (e.key === 'Enter') voirHistorique(false); });
-fetch('/deliberations').then((r) => r.json()).then((liste) => {
-  $('#puces').innerHTML = liste.map((d) => `<button type="button" class="puce ${d.date_abrogation ? 'abrogee' : ''}"
-      data-num="${esc(d.numero)}" aria-pressed="false" title="${esc(d.objet || '')}">${esc(d.numero)}</button>`).join('');
-  document.querySelectorAll('.puce').forEach((b) => b.addEventListener('click', () => { $('#h-num').value = b.dataset.num; voirHistorique(false); }));
-}).catch(() => {});
-
-const TYPE_LIB = { ADOPTION: 'Adoption', PUBLICATION: 'Publication', ENTREE_EN_VIGUEUR: 'Entrée en vigueur',
-  PROROGATION: 'Prorogation', ABROGATION: 'Abrogation', ABROGATION_EMISE: 'Abroge', PROROGATION_EMISE: 'Proroge',
-  FIN_INITIALE: 'Fin prévue', FIN_EFFECTIVE: 'Fin réelle' };
-
-async function voirHistorique(defiler) {
-  masquer('#err-h');
-  const num = $('#h-num').value.trim().toUpperCase().replace(/\s/g, '');
-  if (!num) return montrer('#err-h', 'Choisissez une délibération, par exemple CP/25-456.');
-  const date = $('#h-date').value;
-  document.querySelectorAll('.puce').forEach((b) => b.setAttribute('aria-pressed', b.dataset.num === num));
-  try {
-    const h = await api(`/deliberations/${num}/historique` + (date ? `?date=${date}` : ''));
-    const ici = `<li class="ici-l"><span class="pt"></span><span class="d">${frDate(date)}</span><span class="ici">date choisie</span></li>`;
-    let place = !date;
-    let ev = h.evenements.map((e) => {
-      let m = '';
-      if (!place && e.date && e.date > date) { place = true; m = ici; }
-      return m + `<li class="${e.type} ${date && e.date && e.date <= date ? 'passe' : ''}"><span class="pt"></span><span class="d">${frDate(e.date) || '—'}</span><b>${TYPE_LIB[e.type] || e.type}</b> · ${esc(e.texte)}</li>`;
-    }).join('');
-    if (!place) ev += ici;
-    const r = h.a_la_date;
-    $('#h-res').innerHTML = `
-      ${r ? `<div class="reponse ${r.statut}">${esc(r.phrase)}${r.sans_prorogation ? `<small>${esc(r.sans_prorogation)}</small>` : ''}</div>` : ''}
-      <p class="h-objet">${esc(h.objet || '')}${h.nb_lignes ? ` · ${h.nb_lignes.toLocaleString('fr-FR')} ligne(s) d’exonération` : ''}</p>
-      <ul class="frise">${ev}</ul>`;
-    $('#h-res').classList.remove('cache');
-    if (defiler) $('#historique').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch (e) {
-    masquer('#h-res'); montrer('#err-h', e.message);
-  }
-}
 </script>
 </body>
 </html>

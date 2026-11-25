@@ -1,0 +1,14 @@
+{
+  "siren": "983502774",
+  "nom_complet": "STELLARIUS (STELLARIUS)",
+  "activite_principale": "62.02A",
+  "activite_principale_naf25": "62.20G",
+  "etat_administratif": "A",
+  "siege": {
+    "code_postal": "97160",
+    "etat_administratif": "A"
+  },
+  "matching_etablissements": [],
+  "nombre_etablissements_ouverts": 1,
+  "_note": "Réponse relevée le 18/11/2026 sur https://recherche-entreprises.api.gouv.fr/search?q=983502774 (champs utiles seulement)"
+}

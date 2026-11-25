@@ -1,2 +1,6 @@
 pdfplumber
 openpyxl
+fastapi
+uvicorn
+httpx
+pytest
