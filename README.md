@@ -41,8 +41,9 @@ data/csv/     CSV produits
 db/           schema.sql, load.py, requete_unique.sql
 api/          FastAPI : main.py (routes), service.py (règles), sirene.py (API Recherche d'entreprises)
 tests/        cas de test du sujet + tests du bonus
-docs/         MCD, modele.md, api.md, openapi.json, resultats_tests.txt
-ihm/          le site (servi par l'API)
+docs/         MCD, modele.md, api.md, application.md, openapi.json, resultats_tests.txt
+ihm/          le site (servi par l'API), installable en application (PWA)
+app/          application Windows : bureau.py + construire_exe.bat
 ```
 
 ## Extraction (J1)
@@ -68,7 +69,7 @@ Voir `docs/modele.md` et `docs/mcd.png`.
 
 Trois routes : éligibilité par SIREN, recherche d'exonération, simulation. Le fonctionnement, nos choix, les exemples et les limites sont dans `docs/api.md`.
 
-Les 8 cas de test du sujet passent, sur 31 tests au total (`docs/resultats_tests.txt`).
+Les 8 cas de test du sujet passent, sur 32 tests au total (`docs/resultats_tests.txt`).
 
 ## Bonus équipe 3 : historique
 
@@ -82,6 +83,10 @@ Le modèle du J2 le permettait déjà, puisque `modification` garde chaque abrog
 - 6 tests.
 
 Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « Le 03/11/2026, CP/25-456 est en vigueur (jusqu'au 31/01/2027, grâce à la prorogation par CP/26-220). Sans CP/26-220, elle aurait expiré le 31/07/2026. »
+
+## Application
+
+Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : double-cliquer sur `app\construire_exe.bat` pour obtenir `dist\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Le détail est dans `docs/application.md`.
 
 ## Limites connues
 

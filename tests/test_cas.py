@@ -214,3 +214,14 @@ def test_historique_bien_periodes():
 
 def test_historique_inconnue():
     assert client.get("/deliberations/CP/99-999/historique").status_code == 422
+
+
+# ------------------------------------------------------------------ application (PWA)
+
+def test_pwa_fichiers():
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200 and m.json()["display"] == "standalone"
+    assert client.get("/sw.js").headers["content-type"].startswith("application/javascript")
+    for icone in m.json()["icons"]:
+        assert client.get(icone["src"]).status_code == 200
+    assert client.get("/icons/../api/main.py").status_code == 404

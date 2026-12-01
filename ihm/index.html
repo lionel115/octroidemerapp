@@ -6,6 +6,10 @@
 <title>Octroi de mer : vos produits exonérés — Guadeloupe</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#2a1a10">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Octroi de mer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -47,6 +51,10 @@
   .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
   .logo img { width: 34px; height: 34px; transform: rotate(-4deg); }
+  .top-droite { display: flex; align-items: center; gap: 16px; }
+  .installer { font-weight: 700; font-size: 14px; background: var(--jaune); color: var(--encre); border: 2px solid var(--encre); border-radius: 99px; padding: 6px 14px; box-shadow: 2px 2px 0 var(--encre); white-space: nowrap; }
+  .installer:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--encre); }
+  .hors-ligne { background: var(--encre); color: var(--jaune); text-align: center; font-size: 14px; font-weight: 700; padding: 8px 16px; }
   .top a.doc { color: var(--encre); font-size: 14px; font-weight: 500; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
   .hero { padding: 18px 0 30px; max-width: 820px; }
@@ -204,6 +212,8 @@
   }
   @media (max-width: 600px) {
     body { font-size: 16px; }
+    .top a.doc { display: none; }
+    .logo { font-size: 14px; }
     .wrap { padding: 0 16px; }
     .hero { padding: 6px 0 24px; }
     .hero p { font-size: 17px; }
@@ -223,11 +233,15 @@
 <body>
 
 <div class="madras" aria-hidden="true"></div>
+<div class="hors-ligne cache" id="hors-ligne" role="status">Vous êtes hors ligne : la recherche reviendra avec la connexion.</div>
 
 <header class="wrap">
   <div class="top">
     <a class="logo" href="/"><img src="/favicon.svg" alt="">Simulateur d’exonération d’octroi de mer</a>
-    <a class="doc" href="/docs">Documentation API</a>
+    <div class="top-droite">
+      <button type="button" class="installer cache" id="installer">Installer l’app</button>
+      <a class="doc" href="/docs">Documentation API</a>
+    </div>
   </div>
   <div class="hero">
     <h1 class="titre">Quels produits pouvez-vous importer <span class="surligne">sans octroi de&nbsp;mer&nbsp;?</span></h1>
@@ -318,7 +332,9 @@ function montrer(sel, msg) { const e = $(sel); e.textContent = msg; e.classList.
 function masquer(sel) { $(sel).classList.add('cache'); }
 
 async function api(url) {
-  const r = await fetch(url);
+  let r;
+  try { r = await fetch(url); }
+  catch (e) { throw new Error('Impossible de joindre le serveur. Vérifiez votre connexion, ou que l’API est bien lancée.'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const d = data.detail;
@@ -513,6 +529,23 @@ async function voirHistorique(defiler) {
     masquer('#h-res'); montrer('#err-h', e.message);
   }
 }
+// ---------- application installable (PWA) et application de bureau
+if ('serviceWorker' in navigator && !window.pywebview) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+let invite = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); invite = e; $('#installer').classList.remove('cache');
+});
+$('#installer').addEventListener('click', async () => {
+  if (!invite) return;
+  invite.prompt();
+  await invite.userChoice.catch(() => {});
+  invite = null; $('#installer').classList.add('cache');
+});
+window.addEventListener('appinstalled', () => $('#installer').classList.add('cache'));
+const enLigne = () => $('#hors-ligne').classList.toggle('cache', navigator.onLine);
+window.addEventListener('online', enLigne); window.addEventListener('offline', enLigne); enLigne();
 </script>
 </body>
 </html>

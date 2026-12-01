@@ -241,6 +241,26 @@ def favicon():
     return FileResponse(IHM / "favicon.svg", media_type="image/svg+xml")
 
 
+ICONES = {"icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "app.ico"}
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest():
+    return FileResponse(IHM / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js", include_in_schema=False)
+def service_worker():
+    return FileResponse(IHM / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/icons/{nom}", include_in_schema=False)
+def icone(nom: str):
+    if nom not in ICONES:
+        raise HTTPException(status_code=404)
+    return FileResponse(IHM / "icons" / nom)
+
+
 @app.get("/", include_in_schema=False)
 def accueil():
     """Interface web (dossier ihm/)."""
