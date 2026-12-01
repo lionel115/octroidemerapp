@@ -80,4 +80,16 @@
     }
     if (!adresse) fenetre(true);
   });
+
+  // Bouton retour d'Android : ferme la fenêtre de réglage, sinon revient au formulaire,
+  // sinon quitte l'application (la page est mémorisée pour la prochaine ouverture).
+  document.addEventListener('deviceready', function () {
+    document.addEventListener('backbutton', function (e) {
+      e.preventDefault();
+      var fond = document.querySelector('.reglage-fond');
+      if (fond) { if (fond.querySelector('[data-r="annuler"]')) fond.remove(); return; }
+      if (document.body.classList.contains('page2') && window.kazRetour) return window.kazRetour();
+      if (navigator.app && navigator.app.exitApp) navigator.app.exitApp();
+    }, false);
+  });
 })();

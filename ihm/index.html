@@ -231,11 +231,48 @@
     .h-form > div { width: 100%; }
     .h-form .btn { width: 100%; }
   }
+
+  /* page 2 : le résultat quand l'entreprise est éligible */
+  .retour { display: none; align-items: center; gap: 8px; font: inherit; font-weight: 700; font-size: 16px; background: var(--papier); color: var(--encre); border: 2px solid var(--encre); border-radius: 99px; padding: 8px 18px; box-shadow: 2px 2px 0 var(--encre); margin: 0 0 18px; cursor: pointer; }
+  .retour:active { transform: translate(2px, 2px); box-shadow: none; }
+  body.page2 .accueil { display: none !important; }
+  body.page2 .retour { display: inline-flex; }
+  body.page2 #resultat { animation: entree .35s ease-out; }
+  body:not(.page2) #resultat.eligible { display: none; }
+  @keyframes entree { from { opacity: 0; transform: translateY(14px); } }
+
+  /* vague verte : part du bouton et couvre l'écran */
+  .vague { position: fixed; inset: 0; z-index: 100; overflow: hidden; cursor: pointer; transition: opacity .35s; }
+  .vague .rond { position: absolute; left: calc(var(--x) - 20px); top: calc(var(--y) - 20px); width: 40px; height: 40px; border-radius: 50%; background: var(--vert); transform: scale(0); }
+  .vague.go .rond { transform: scale(var(--k)); transition: transform .6s cubic-bezier(.55, 0, .25, 1); }
+  .vague .ctr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--papier); text-align: center; padding: 24px; }
+  .vague .ctr > * { opacity: 0; transform: translateY(8px); }
+  .vague.go .ctr > * { opacity: 1; transform: none; transition: opacity .3s .45s, transform .3s .45s; }
+  .vague.go .ctr > .nom, .vague.go .ctr > .sous { transition-delay: .6s; }
+  .vague svg { margin-bottom: 8px; }
+  .vague svg path { stroke-dasharray: 40; stroke-dashoffset: 40; }
+  .vague.go svg path { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .55s ease-out; }
+  .vague .gros { font-family: var(--titre); font-weight: 800; font-size: clamp(36px, 9vw, 60px); line-height: 1; letter-spacing: -0.02em; }
+  .vague .nom { font-weight: 700; font-size: 19px; margin-top: 6px; }
+  .vague .sous { color: var(--vert-pale); }
+  .vague .madras { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; }
+  .vague.go .madras { opacity: 1; transition: opacity .3s .5s; }
+  .vague.fin { opacity: 0; }
 </style>
 </head>
 <body>
 
 <div class="madras" aria-hidden="true"></div>
+<div class="vague cache" id="vague" aria-hidden="true">
+  <div class="rond"></div>
+  <div class="ctr">
+    <svg width="76" height="76" viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="none" stroke="#f4b400" stroke-width="3"/><path d="M16 29l8 8 16-17" fill="none" stroke="#fffdf7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="gros">Éligible&nbsp;!</div>
+    <div class="nom" id="vague-nom"></div>
+    <div class="sous" id="vague-sous"></div>
+  </div>
+  <div class="madras"></div>
+</div>
 <div class="hors-ligne cache" id="hors-ligne" role="status">Vous êtes hors ligne : la recherche reviendra avec la connexion.</div>
 
 <header class="wrap">
@@ -246,7 +283,7 @@
       <a class="doc" id="lien-doc" href="/docs">Documentation API</a>
     </div>
   </div>
-  <div class="hero">
+  <div class="hero accueil">
     <h1 class="titre">Quels produits pouvez-vous importer <span class="surligne">sans octroi de&nbsp;mer&nbsp;?</span></h1>
     <p>Entrez votre SIREN : on vérifie si votre entreprise est éligible et on vous montre les produits exonérés pour votre activité en Guadeloupe.</p>
   </div>
@@ -254,8 +291,10 @@
 
 <main class="wrap">
 
+  <button type="button" class="retour" id="retour">← Nouvelle recherche</button>
+
   <!-- 1. saisie -->
-  <section class="bloc b1">
+  <section class="bloc b1 accueil">
     <div class="bloc-tete"><span class="num">1</span><h2 class="titre">Votre entreprise</h2></div>
     <p class="aide">Seul le SIREN est obligatoire. Si vous visez un produit précis, ajoutez son code NC et sa valeur.</p>
 
@@ -292,7 +331,7 @@
   </section>
 
   <!-- 3. historique (bonus équipe 3) -->
-  <section class="bloc b3" id="historique">
+  <section class="bloc b3 accueil" id="historique">
     <div class="bloc-tete"><span class="num">3</span><h2 class="titre">Historique des délibérations</h2></div>
     <p class="aide">Abrogations, prorogations… Choisissez une délibération et une date : on vous dit si elle s’appliquait ce jour-là.</p>
     <div class="puces" id="puces"></div>
@@ -306,7 +345,7 @@
     <div id="h-res" class="cache"></div>
   </section>
 
-  <p class="avert">Estimation indicative. L’exonération n’est acquise qu’avec un dossier déposé auprès de la Région <b>avant</b> le dédouanement, puis l’attestation présentée en douane. L’octroi de mer régional (2,5 %) reste dû dans tous les cas.</p>
+  <p class="avert accueil">Estimation indicative. L’exonération n’est acquise qu’avec un dossier déposé auprès de la Région <b>avant</b> le dédouanement, puis l’attestation présentée en douane. L’octroi de mer régional (2,5 %) reste dû dans tous les cas.</p>
 </main>
 
 <footer>
@@ -372,7 +411,7 @@ async function verifier() {
   const b = $('#go');
   b.disabled = true; b.textContent = 'Vérification…';
   try {
-    afficher(await api(`/entreprises/${siren}/produits?${q}`), caf, nc);
+    afficher(await api(`/entreprises/${siren}/produits?${q}`), caf, nc, { anim: true });
   } catch (e) {
     masquer('#resultat'); montrer('#err', e.message);
   } finally {
@@ -380,8 +419,10 @@ async function verifier() {
   }
 }
 
-function afficher(r, cafSaisi, ncSaisi) {
+function afficher(r, cafSaisi, ncSaisi, opts = {}) {
   const e = r.entreprise;
+  dernier = { r, caf: cafSaisi, nc: ncSaisi };
+  $('#resultat').classList.toggle('eligible', !!e.eligible);
   const v = (ok, oui, non) => `<li class="${ok ? 'oui' : 'non'}">${ok ? '✓ ' + oui : '✗ ' + non}</li>`;
   const cp = e.codes_postaux.length ? ' (' + e.codes_postaux.join(', ') + ')' : '';
   $('#fiche').innerHTML = `
@@ -399,7 +440,7 @@ function afficher(r, cafSaisi, ncSaisi) {
   if (!e.eligible) {
     const raisons = e.explication.filter((x) => !x.startsWith('Entreprise active'));
     $('#suite').innerHTML = `<div class="raison"><b>Pourquoi ?</b>${raisons.map(esc).join(' ')}</div>`;
-    return ouvrir();
+    return ouvrir(false, opts);
   }
 
   let h = r.note_categorie ? `<div class="note">${esc(r.note_categorie)}</div>` : '';
@@ -457,9 +498,10 @@ function afficher(r, cafSaisi, ncSaisi) {
   const tout = $('#tout');
   if (tout) tout.addEventListener('click', () => { $('#nc').value = ''; $('#caf').value = ''; verifier(); });
   document.querySelectorAll('[data-hist]').forEach((b) => b.addEventListener('click', () => {
-    $('#h-num').value = b.dataset.hist; $('#h-date').value = r.date; voirHistorique(true);
+    $('#h-num').value = b.dataset.hist; $('#h-date').value = r.date;
+    allerHist = true; retourAccueil();
   }));
-  ouvrir();
+  ouvrir(true, opts);
 }
 
 function ligne(p, i, caf) {
@@ -490,9 +532,64 @@ function recalculer() {
   const t = $('#total'); if (t) t.textContent = eur(total);
 }
 
-function ouvrir() {
+function ouvrir(eligible, opts) {
   $('#resultat').classList.remove('cache');
-  $('#resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (opts.restaure) return;
+  if (!eligible) {
+    // non éligible : le résultat reste sous le formulaire
+    if (estPage2()) retourAccueil();
+    $('#resultat').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return sauver();
+  }
+  const aller = () => {
+    if (!estPage2()) { scrollAccueil = window.scrollY; history.pushState({ vue: 'resultat' }, ''); }
+    vue('resultat'); sauver();
+  };
+  if (opts.anim && !estPage2()) vague(dernier.r, aller); else aller();
+}
+
+// ---------- page 2 et retour
+let dernier = null, scrollAccueil = 0, allerHist = false;
+const estPage2 = () => document.body.classList.contains('page2');
+
+function vue(nom) {
+  document.body.classList.toggle('page2', nom === 'resultat');
+  window.scrollTo(0, nom === 'resultat' ? 0 : scrollAccueil);
+  if (nom === 'accueil' && allerHist) { allerHist = false; voirHistorique(true); }
+}
+function retourAccueil() {
+  if (history.state && history.state.vue === 'resultat') history.back(); // déclenche popstate
+  else { vue('accueil'); sauver(); }
+}
+window.kazRetour = retourAccueil; // bouton retour Android (config.js)
+$('#retour').addEventListener('click', retourAccueil);
+window.addEventListener('popstate', (ev) => {
+  vue(ev.state && ev.state.vue === 'resultat' && $('#resultat').classList.contains('eligible') ? 'resultat' : 'accueil');
+  sauver();
+});
+
+function vague(r, ensuite) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return ensuite();
+  const e = r.entreprise, n = r.produits.length;
+  const v = $('#vague'), b = $('#go').getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  v.style.setProperty('--x', x + 'px');
+  v.style.setProperty('--y', y + 'px');
+  v.style.setProperty('--k', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 20 + 1);
+  $('#vague-nom').textContent = e.raison_sociale || 'Entreprise ' + e.siren;
+  $('#vague-sous').textContent = n ? `${n} produit${n > 1 ? 's' : ''} exonéré${n > 1 ? 's' : ''}` : 'Activité agréée';
+  v.classList.remove('cache', 'fin', 'go');
+  void v.offsetWidth;
+  v.classList.add('go');
+  let fait = false;
+  const finir = () => {
+    if (fait) return; fait = true;
+    ensuite();
+    v.classList.add('fin');
+    setTimeout(() => v.classList.add('cache'), 380);
+  };
+  const t = setTimeout(finir, 1500);
+  v.onclick = () => { clearTimeout(t); finir(); };
 }
 
 // ---------- 3. historique (bonus équipe 3)
@@ -530,11 +627,67 @@ async function voirHistorique(defiler) {
       <p class="h-objet">${esc(h.objet || '')}${h.nb_lignes ? ` · ${h.nb_lignes.toLocaleString('fr-FR')} ligne(s) d’exonération` : ''}</p>
       <ul class="frise">${ev}</ul>`;
     $('#h-res').classList.remove('cache');
+    sauver();
     if (defiler) $('#historique').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     masquer('#h-res'); montrer('#err-h', e.message);
   }
 }
+// ---------- on retrouve la même page si l'app a été fermée en arrière-plan
+const CLE_ETAT = 'kaz_etat';
+let restauration = false;
+function sauver() {
+  if (restauration) return;
+  try {
+    localStorage.setItem(CLE_ETAT, JSON.stringify({
+      t: Date.now(),
+      vue: estPage2() ? 'resultat' : 'accueil',
+      champs: Object.fromEntries(['siren', 'nc', 'caf', 'date', 'h-num', 'h-date'].map((id) => [id, $('#' + id).value])),
+      dernier,
+      cafs: [...document.querySelectorAll('.in-caf')].map((i) => i.value),
+      filtre: $('#filtre') ? $('#filtre').value : '',
+      hist: !$('#h-res').classList.contains('cache'),
+      scroll: window.scrollY,
+      scrollAccueil,
+    }));
+  } catch (e) {}
+}
+async function restaurer() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(CLE_ETAT)); } catch (e) {}
+  if (!s || Date.now() - s.t > 7 * 864e5) return;
+  restauration = true;
+  try {
+    for (const [id, v] of Object.entries(s.champs || {})) if (v && $('#' + id)) $('#' + id).value = v;
+    if (s.dernier) {
+      afficher(s.dernier.r, s.dernier.caf, s.dernier.nc, { restaure: true });
+      document.querySelectorAll('.in-caf').forEach((inp, i) => { if (s.cafs && s.cafs[i] != null) inp.value = s.cafs[i]; });
+      recalculer();
+      const f = $('#filtre');
+      if (f && s.filtre) { f.value = s.filtre; f.dispatchEvent(new Event('input')); }
+      if (s.vue === 'resultat' && s.dernier.r.entreprise.eligible) {
+        history.replaceState({ vue: 'accueil' }, '');
+        history.pushState({ vue: 'resultat' }, '');
+        document.body.classList.add('page2');
+      }
+    }
+    scrollAccueil = s.scrollAccueil || 0;
+    if (s.hist && $('#h-num').value) await voirHistorique(false);
+  } catch (e) {
+    try { localStorage.removeItem(CLE_ETAT); } catch (_) {}
+  }
+  restauration = false;
+  requestAnimationFrame(() => window.scrollTo(0, s.scroll || 0));
+}
+let minuteurSauver;
+const sauverBientot = () => { clearTimeout(minuteurSauver); minuteurSauver = setTimeout(sauver, 250); };
+document.addEventListener('input', sauverBientot);
+window.addEventListener('scroll', sauverBientot, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) sauver(); });
+window.addEventListener('pagehide', sauver);
+document.addEventListener('pause', sauver); // Cordova : l'app passe en arrière-plan
+restaurer();
+
 // ---------- application installable (PWA) et application de bureau
 if ('serviceWorker' in navigator && !window.pywebview && !window.cordova && !API) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
