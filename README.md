@@ -43,7 +43,7 @@ api/          FastAPI : main.py (routes), service.py (règles), sirene.py (API R
 tests/        cas de test du sujet + tests du bonus
 docs/         MCD, modele.md, api.md, application.md, openapi.json, resultats_tests.txt
 ihm/          le site (servi par l'API), installable en application (PWA)
-app/          application Windows : bureau.py + construire_exe.bat
+app/          application Windows : bureau.py + construire_exe.py
 ```
 
 ## Extraction (J1)
@@ -86,7 +86,7 @@ Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « L
 
 ## Application
 
-Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : double-cliquer sur `app\construire_exe.bat` pour obtenir `dist\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Le détail est dans `docs/application.md`.
+Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\OctroiDeMer\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Le détail est dans `docs/application.md`.
 
 ## Limites connues
 

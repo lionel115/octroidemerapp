@@ -5,7 +5,7 @@ Application de bureau : lance l'API en arrière-plan et ouvre le site dans une v
     python app/bureau.py --navigateur  ouvre le site dans le navigateur à la place
     python app/bureau.py --verifier    démarre l'API, fait une recherche de test, puis s'arrête
 
-Une fois empaquetée (app/construire_exe.bat), c'est le même programme : OctroiDeMer.exe.
+Une fois empaquetée (python app/construire_exe.py), c'est le même programme : OctroiDeMer.exe.
 """
 import json
 import os
