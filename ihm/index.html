@@ -258,11 +258,74 @@
   .vague .madras { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; }
   .vague.go .madras { opacity: 1; transition: opacity .3s .5s; }
   .vague.fin { opacity: 0; }
+
+  /* écran de lancement (application installée) */
+  .lancement { position: fixed; inset: 0; z-index: 200; overflow: hidden; cursor: pointer; background: #cdeffa; transition: opacity .45s; }
+  .lancement.fin { opacity: 0; }
+  .lancement svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lc-cargo { animation: lc-cargo 1.4s cubic-bezier(.2, .7, .3, 1) both; }
+  @keyframes lc-cargo { from { transform: translateX(340px); } }
+  .lc-boite { animation: lc-boite .6s 1.35s ease-in-out both; }
+  @keyframes lc-boite { to { transform: translate(-78px, -52px); } }
+  .lc-bras { transform-origin: 62px 40px; animation: lc-bras .6s 1.35s ease-in-out both; }
+  @keyframes lc-bras { to { transform: rotate(-3deg); } }
+  .lc-reflet { animation: lc-reflet 2.2s infinite ease-in-out; }
+  @keyframes lc-reflet { 0%, 100% { transform: translateX(-14px); opacity: .3; } 50% { transform: translateX(14px); opacity: .85; } }
+  .lc-bouee { animation: lc-flotte 2.4s infinite ease-in-out; transform-origin: center; transform-box: fill-box; }
+  @keyframes lc-flotte { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(5px) rotate(4deg); } }
+  .lc-oiseaux { animation: lc-vol 6s linear both; }
+  @keyframes lc-vol { to { transform: translate(-120px, -18px); } }
+  .lc-texte { position: absolute; left: 0; right: 0; top: 11%; text-align: center; color: #0b3d5c; padding: 0 24px; }
+  .lc-texte .nom { font-family: var(--titre); font-weight: 800; font-size: clamp(40px, 11vw, 64px); letter-spacing: -0.02em; line-height: 1; animation: lc-monte .5s .45s ease-out both; }
+  .lc-texte .accroche { font-family: var(--titre); font-weight: 800; font-size: clamp(21px, 5.6vw, 30px); line-height: 1.1; margin-top: 14px; animation: lc-monte .5s .75s ease-out both; }
+  .lc-texte .accroche span { color: #0a8f6a; }
+  .lc-texte .sous { font-size: 15px; font-weight: 500; margin-top: 8px; opacity: .85; animation: lc-monte .5s 1s ease-out both; }
+  @keyframes lc-monte { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .lancement * { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
 <body>
 
 <div class="madras" aria-hidden="true"></div>
+<div class="lancement cache" id="lancement" aria-hidden="true">
+  <svg viewBox="0 0 412 915" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="lc-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ee"/><stop offset=".55" stop-color="#cdeffa"/><stop offset="1" stop-color="#eaf9fd"/></linearGradient>
+      <linearGradient id="lc-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18b6c6"/><stop offset=".55" stop-color="#0a7fa6"/><stop offset="1" stop-color="#075c86"/></linearGradient>
+      <radialGradient id="lc-sol" cx=".82" cy=".12" r=".35"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="412" height="915" fill="url(#lc-ciel)"/>
+    <rect width="412" height="915" fill="url(#lc-sol)"/>
+    <path d="M0 560 L0 470 C40 455 80 420 125 400 C150 388 170 372 196 376 C226 380 246 410 280 432 C318 456 366 466 412 468 L412 560Z" fill="#5c9e7c" opacity=".6"/>
+    <path d="M0 560 L0 500 C60 488 120 468 180 472 C240 476 320 494 412 498 L412 560Z" fill="#2f7d4f"/>
+    <rect y="552" width="412" height="363" fill="url(#lc-mer)"/>
+    <g fill="#fff"><rect class="lc-reflet" x="40" y="590" width="60" height="3" rx="1.5"/><rect class="lc-reflet" x="230" y="640" width="80" height="3" rx="1.5" style="animation-delay:.6s"/><rect class="lc-reflet" x="110" y="710" width="50" height="3" rx="1.5" style="animation-delay:1.1s"/><rect class="lc-reflet" x="280" y="780" width="60" height="3" rx="1.5" style="animation-delay:.3s"/></g>
+    <!-- quai et grue -->
+    <rect x="0" y="545" width="120" height="16" fill="#9aa7ae"/>
+    <g transform="translate(18,388)">
+      <rect x="46" y="40" width="12" height="118" fill="#e8503a"/>
+      <path d="M40 158 L52 120 L64 158Z" fill="#c63f2c"/>
+      <g class="lc-bras"><rect x="24" y="34" width="122" height="10" fill="#e8503a"/><rect x="24" y="34" width="20" height="16" fill="#c63f2c"/><line x1="134" y1="44" x2="134" y2="92" stroke="#333" stroke-width="2"/></g>
+    </g>
+    <!-- porte-conteneurs -->
+    <g transform="translate(118,478)"><g class="lc-cargo">
+      <rect x="40" y="26" width="38" height="22" fill="#e8503a"/><rect x="80" y="26" width="38" height="22" fill="#1f8fd1"/><rect x="120" y="26" width="38" height="22" fill="#2fa36b"/>
+      <rect x="40" y="3" width="38" height="22" fill="#2fa36b"/><rect x="80" y="3" width="38" height="22" fill="#e8503a"/>
+      <g class="lc-boite"><rect x="120" y="3" width="38" height="22" fill="#f2b632" stroke="#7a5a10"/></g>
+      <rect x="170" y="0" width="24" height="48" fill="#fff" stroke="#c9d6dc"/><rect x="174" y="6" width="16" height="6" fill="#0b3d5c"/>
+      <path d="M8 48 H232 L210 80 H28Z" fill="#1c2a39"/><path d="M16 60 H224" stroke="#e8503a" stroke-width="4"/>
+    </g></g>
+    <!-- bouée Région Guadeloupe -->
+    <g class="lc-bouee"><path d="M322 690 L332 660 L342 690Z" fill="#f2b632" stroke="#1c2a39" stroke-width="2"/><ellipse cx="332" cy="692" rx="18" ry="7" fill="#e8503a" stroke="#1c2a39" stroke-width="2"/></g>
+    <text x="332" y="722" text-anchor="middle" font-family="DM Sans, Arial" font-weight="700" font-size="11" fill="#e6fbff" opacity=".85">Région Guadeloupe</text>
+    <g class="lc-oiseaux" fill="none" stroke="#2b3a42" stroke-width="2" stroke-linecap="round"><path d="M300 300 q6 -6 12 0 q6 -6 12 0"/><path d="M340 330 q5 -5 10 0 q5 -5 10 0"/></g>
+  </svg>
+  <div class="lc-texte">
+    <div class="nom">Kaz Octroi</div>
+    <div class="accroche">Payez <span>0 % d’octroi de mer</span> sur vos imports.</div>
+    <div class="sous">Votre SIREN suffit pour voir vos produits exonérés.</div>
+  </div>
+</div>
 <div class="vague cache" id="vague" aria-hidden="true">
   <div class="rond"></div>
   <div class="ctr">
@@ -687,6 +750,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) sauve
 window.addEventListener('pagehide', sauver);
 document.addEventListener('pause', sauver); // Cordova : l'app passe en arrière-plan
 restaurer();
+
+// ---------- écran de lancement : seulement dans l'application installée, au démarrage
+(function () {
+  const app = window.cordova || matchMedia('(display-mode: standalone)').matches || /[?&]lancement/.test(location.search);
+  if (!app) return;
+  const l = $('#lancement');
+  l.classList.remove('cache');
+  let fait = false;
+  const finir = () => { if (fait) return; fait = true; l.classList.add('fin'); setTimeout(() => l.remove(), 460); };
+  const t = setTimeout(finir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 2600);
+  l.addEventListener('click', () => { clearTimeout(t); finir(); });
+})();
 
 // ---------- application installable (PWA) et application de bureau
 if ('serviceWorker' in navigator && !window.pywebview && !window.cordova && !API) {

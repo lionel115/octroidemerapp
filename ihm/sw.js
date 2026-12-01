@@ -1,6 +1,6 @@
 // Service worker : garde l'interface en cache pour qu'elle s'ouvre vite,
 // mais va toujours chercher les réponses de l'API sur le serveur.
-const CACHE = 'kaz-octroi-v2';
+const CACHE = 'kaz-octroi-v3';
 const COQUILLE = ['/', '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

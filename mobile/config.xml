@@ -21,7 +21,7 @@
         <!-- page servie en http://localhost : un serveur de démo en http reste joignable -->
         <preference name="Scheme" value="http" />
         <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/android/splash.png" />
-        <preference name="AndroidWindowSplashScreenBackground" value="#2A1A10" />
+        <preference name="AndroidWindowSplashScreenBackground" value="#7FD3EE" />
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
             <application android:usesCleartextTraffic="true" />
         </edit-config>
