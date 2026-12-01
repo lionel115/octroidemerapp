@@ -45,15 +45,15 @@ jobs:
         run: |
           npx cordova platform add android || true
           npx cordova build android --debug
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk OctroiDeMer.apk
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk KazOctroi.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OctroiDeMer-apk
-          path: mobile/OctroiDeMer.apk
+          name: KazOctroi-apk
+          path: mobile/KazOctroi.apk
 
       - name: Joindre l'APK à la release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: mobile/OctroiDeMer.apk
+          files: mobile/KazOctroi.apk

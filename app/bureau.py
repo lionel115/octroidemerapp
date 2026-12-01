@@ -5,7 +5,7 @@ Application de bureau : lance l'API en arrière-plan et ouvre le site dans une v
     python app/bureau.py --navigateur  ouvre le site dans le navigateur à la place
     python app/bureau.py --verifier    démarre l'API, fait une recherche de test, puis s'arrête
 
-Une fois empaquetée (python app/construire_exe.py), c'est le même programme : OctroiDeMer.exe.
+Une fois empaquetée (python app/construire_exe.py), c'est le même programme : KazOctroi.exe.
 """
 import json
 import os
@@ -23,7 +23,7 @@ for flux in ("stdout", "stderr"):
 
 RACINE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(RACINE))
-TITRE = "Octroi de mer — simulateur d'exonération"
+TITRE = "Kaz Octroi"
 
 
 def port_libre():

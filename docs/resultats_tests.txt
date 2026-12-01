@@ -30,4 +30,4 @@ tests/test_cas.py::test_historique_pas_encore PASSED
 tests/test_cas.py::test_historique_bien_periodes PASSED
 tests/test_cas.py::test_historique_inconnue PASSED
 tests/test_cas.py::test_pwa_fichiers PASSED
-============================== 32 passed in 0.53s ==============================
+============================== 32 passed in 0.60s ==============================

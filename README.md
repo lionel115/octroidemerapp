@@ -1,12 +1,12 @@
-# Exonération d'octroi de mer — Projet 2 M2 MIAGE
+# Kaz Octroi — Projet 2 M2 MIAGE
 
-Outil qui indique à un importateur guadeloupéen s'il peut être exonéré d'octroi de mer, sur quels biens et pour combien.
+**Kaz Octroi** indique à un importateur guadeloupéen s'il peut être exonéré d'octroi de mer, sur quels biens et pour combien.
 
 ## Équipe
 
 | Membre | Rôle | Ce qu'il ou elle a fait |
 |---|---|---|
-| Maelle | Cheffe de projet | planning, cas de test, référente métier, soutenance |
+| Maëlle | Cheffe de projet | planning, cas de test, référente métier, soutenance |
 | Noah | Données | extraction des PDF, nettoyage du tarif, rapport des anomalies |
 | Lionel | Modèle | MCD, MLD, schéma SQL, chargement, requête unique |
 | Charles | API | routes FastAPI, appel à l'API Recherche d'entreprises, tests, bonus historique |
@@ -87,7 +87,7 @@ Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « L
 
 ## Application
 
-Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\OctroiDeMer\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Une application Android (Cordova) est construite automatiquement par GitHub : l'APK se télécharge dans l'onglet Actions. Le détail est dans `docs/application.md`.
+Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\KazOctroi\KazOctroi.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Une application Android (Cordova) est construite automatiquement par GitHub : l'APK se télécharge dans l'onglet Actions. Le détail est dans `docs/application.md`.
 
 ## Limites connues
 

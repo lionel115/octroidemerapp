@@ -3,8 +3,8 @@
         xmlns="http://www.w3.org/ns/widgets"
         xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>Octroi de mer</name>
-    <description>Simulateur d'exonération d'octroi de mer pour les entreprises de Guadeloupe.</description>
+    <name>Kaz Octroi</name>
+    <description>Kaz Octroi : simulateur d'exonération d'octroi de mer pour les entreprises de Guadeloupe.</description>
     <author>Équipe 3 — M2 MIAGE, Université des Antilles</author>
     <content src="index.html" />
 

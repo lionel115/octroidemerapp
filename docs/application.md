@@ -1,12 +1,12 @@
-# Le site en application
+# Kaz Octroi en application
 
 Le site existe sous trois formes d'application, en plus de la page web.
 
 | Forme | Pour qui | Comment |
 |---|---|---|
 | Application web installable (PWA) | ordinateur ou téléphone, avec l'API joignable | bouton « Installer l'app » en haut du site |
-| Application Android (`OctroiDeMer.apk`, Cordova) | un téléphone Android, l'API tournant sur un PC du même Wi-Fi ou sur un serveur | installer l'APK construit par GitHub |
-| Application Windows (`OctroiDeMer.exe`) | un PC Windows, sans rien installer | lancer l'exe : l'API démarre et le site s'ouvre dans sa fenêtre |
+| Application Android (`KazOctroi.apk`, Cordova) | un téléphone Android, l'API tournant sur un PC du même Wi-Fi ou sur un serveur | installer l'APK construit par GitHub |
+| Application Windows (`KazOctroi.exe`) | un PC Windows, sans rien installer | lancer l'exe : l'API démarre et le site s'ouvre dans sa fenêtre |
 
 ## 1. Application web installable (PWA)
 
@@ -38,9 +38,9 @@ Pour construire l'application :
 ```
 python app\construire_exe.py
 ```
-On obtient le dossier `dist\OctroiDeMer\`, qui contient `OctroiDeMer.exe` et ses fichiers (Python, l'API, la base, le site). C'est ce dossier qu'on copie ou qu'on zippe pour le partager : rien à installer sur le PC qui le lance. Le script finit par un test automatique (`OctroiDeMer.exe --verifier`) : il vérifie que la page s'affiche et que le cas 1 du sujet donne bien la CP/26-599.
+On obtient le dossier `dist\KazOctroi\`, qui contient `KazOctroi.exe` et ses fichiers (Python, l'API, la base, le site). C'est ce dossier qu'on copie ou qu'on zippe pour le partager : rien à installer sur le PC qui le lance. Le script finit par un test automatique (`KazOctroi.exe --verifier`) : il vérifie que la page s'affiche et que le cas 1 du sujet donne bien la CP/26-599.
 
-`python app\construire_exe.py --un-fichier` produit à la place un seul `dist\OctroiDeMer.exe` d'environ 60 Mo. Il est plus pratique à envoyer, mais plus lent au démarrage, et les antivirus le signalent plus souvent.
+`python app\construire_exe.py --un-fichier` produit à la place un seul `dist\KazOctroi.exe` d'environ 60 Mo. Il est plus pratique à envoyer, mais plus lent au démarrage, et les antivirus le signalent plus souvent.
 
 **Antivirus.** Un exe construit avec PyInstaller n'est pas signé. Certains antivirus (Avast : « IDP.Generic ») le bloquent par précaution, même s'il est sain. C'est une fausse alerte connue de PyInstaller. Dans ce cas, restaurer le fichier depuis la quarantaine et ajouter le dossier `dist` aux exceptions. Au premier lancement, Windows peut aussi afficher « Windows a protégé votre ordinateur » : cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
 
@@ -58,7 +58,7 @@ L'API Python ne tourne pas sur le téléphone : l'application l'appelle sur le r
 
 On ne le construit pas sur nos PC : il faudrait Android Studio et le SDK Android. GitHub le construit à chaque modification de `ihm/` ou de `mobile/` (`.github/workflows/apk-android.yml`) :
 1. sur GitHub, ouvrir l'onglet **Actions**, puis la dernière exécution **APK Android** ;
-2. en bas, dans **Artifacts**, télécharger **OctroiDeMer-apk** (un zip contenant `OctroiDeMer.apk`) ;
+2. en bas, dans **Artifacts**, télécharger **KazOctroi-apk** (un zip contenant `KazOctroi.apk`) ;
 3. pour une étiquette `v1.0`, l'APK est aussi joint à la **Release** du dépôt.
 
 Pour le construire soi-même, avec Android Studio installé : `cd mobile`, `npm install`, puis `npm run apk`.

@@ -1,8 +1,8 @@
 """
 Construit l'application de bureau avec PyInstaller.
 
-    python app/construire_exe.py            -> dist/OctroiDeMer/OctroiDeMer.exe (dossier, recommandé)
-    python app/construire_exe.py --un-fichier -> dist/OctroiDeMer.exe (un seul fichier)
+    python app/construire_exe.py            -> dist/KazOctroi/KazOctroi.exe (dossier, recommandé)
+    python app/construire_exe.py --un-fichier -> dist/KazOctroi.exe (un seul fichier)
 
 La version « dossier » démarre plus vite et déclenche moins les antivirus que la version « un seul fichier ».
 """
@@ -29,7 +29,7 @@ print("[2/3] Construction (1 à 2 minutes)...")
 options = [
     "--noconfirm", "--clean", "--windowed",
     "--onefile" if UN_FICHIER else "--onedir",
-    "--name", "OctroiDeMer",
+    "--name", "KazOctroi",
     "--icon", str(Path("ihm/icons/app.ico")),
     "--paths", ".",
     "--hidden-import", "api.main",
@@ -40,7 +40,7 @@ options = [
 ]
 lancer(sys.executable, "-m", "PyInstaller", *options, str(Path("app/bureau.py")))
 
-exe = Path("dist") / ("OctroiDeMer" if UN_FICHIER else "OctroiDeMer/OctroiDeMer")
+exe = Path("dist") / ("KazOctroi" if UN_FICHIER else "KazOctroi/KazOctroi")
 if os.name == "nt":
     exe = exe.with_suffix(".exe")
 

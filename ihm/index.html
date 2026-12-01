@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Octroi de mer : vos produits exonérés — Guadeloupe</title>
+<title>Kaz Octroi — vos produits exonérés d’octroi de mer en Guadeloupe</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="theme-color" content="#2a1a10">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Octroi de mer">
+<meta name="apple-mobile-web-app-title" content="Kaz Octroi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -50,7 +50,10 @@
 
   .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; color: inherit; }
-  .logo img { width: 34px; height: 34px; transform: rotate(-4deg); }
+  .logo img { width: 38px; height: 38px; transform: rotate(-4deg); }
+  .logo span { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo b { font-size: 21px; font-weight: 800; }
+  .logo small { font-size: 12px; font-weight: 500; color: var(--encre-douce); }
   .top-droite { display: flex; align-items: center; gap: 16px; }
   .installer { font-weight: 700; font-size: 14px; background: var(--jaune); color: var(--encre); border: 2px solid var(--encre); border-radius: 99px; padding: 6px 14px; box-shadow: 2px 2px 0 var(--encre); white-space: nowrap; }
   .installer:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--encre); }
@@ -237,7 +240,7 @@
 
 <header class="wrap">
   <div class="top">
-    <a class="logo" href="/"><img src="/favicon.svg" alt="">Simulateur d’exonération d’octroi de mer</a>
+    <a class="logo" href="/"><img src="/favicon.svg" alt=""><span><b class="titre">Kaz Octroi</b><small>exonération d’octroi de mer</small></span></a>
     <div class="top-droite">
       <button type="button" class="installer cache" id="installer">Installer l’app</button>
       <a class="doc" id="lien-doc" href="/docs">Documentation API</a>

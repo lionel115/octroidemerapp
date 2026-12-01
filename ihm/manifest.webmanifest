@@ -1,6 +1,6 @@
 {
-  "name": "Simulateur d'exonération d'octroi de mer",
-  "short_name": "Octroi de mer",
+  "name": "Kaz Octroi — exonération d'octroi de mer",
+  "short_name": "Kaz Octroi",
   "description": "Vérifier si une entreprise de Guadeloupe peut importer ses produits sans octroi de mer.",
   "lang": "fr",
   "start_url": "/?source=app",
