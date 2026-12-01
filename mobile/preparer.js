@@ -14,6 +14,13 @@ fs.copyFileSync(path.join(ihm, 'favicon.svg'), path.join(www, 'favicon.svg'));
 for (const f of fs.readdirSync(path.join(ihm, 'icons'))) {
   if (f.endsWith('.png')) fs.copyFileSync(path.join(ihm, 'icons', f), path.join(www, 'icons', f));
 }
+const img = path.join(ihm, 'img');
+if (fs.existsSync(img)) {
+  fs.mkdirSync(path.join(www, 'img'), { recursive: true });
+  for (const f of fs.readdirSync(img)) {
+    if (/\.(jpe?g|png)$/i.test(f)) fs.copyFileSync(path.join(img, f), path.join(www, 'img', f));
+  }
+}
 fs.copyFileSync(path.join(ici, 'src', 'config.js'), path.join(www, 'config.js'));
 
 let page = fs.readFileSync(path.join(ihm, 'index.html'), 'utf8');

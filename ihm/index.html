@@ -281,6 +281,24 @@
   .lc-texte .accroche span { color: #0a8f6a; }
   .lc-texte .sous { font-size: 15px; font-weight: 500; margin-top: 8px; opacity: .85; animation: lc-monte .6s 1.6s ease-out both; }
   @keyframes lc-monte { from { opacity: 0; transform: translateY(12px); } }
+  /* photo sur l'écran de lancement (ihm/img/president.jpg) : à moitié dans l'eau, elle plonge puis ressort */
+  .lc-photo { --w: min(44vw, 210px); position: absolute; left: 7%; bottom: 11%; width: var(--w); animation: lc-entre .6s 1.1s ease-out both; }
+  @keyframes lc-entre { from { opacity: 0; transform: translateY(30px); } }
+  .lc-photo .eau { padding-top: 24px;
+    -webkit-mask-image: linear-gradient(#000 79%, rgba(0, 0, 0, .35) 87%, transparent 97%); mask-image: linear-gradient(#000 79%, rgba(0, 0, 0, .35) 87%, transparent 97%); }
+  .lc-photo .cadre { border-radius: 10px; overflow: hidden; border: 3px solid rgba(255, 255, 255, .92); transform: rotate(-3deg); animation: lc-plonge 3.2s 1.7s infinite ease-in-out; }
+  .lc-photo img { display: block; width: 100%; height: auto; }
+  @keyframes lc-plonge {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    25% { transform: translateY(-7px) rotate(-5deg); }
+    50% { transform: translateY(9px) rotate(-1deg); }
+    75% { transform: translateY(-3px) rotate(-4deg); }
+  }
+  .lc-photo .surface, .lc-photo .rond { position: absolute; left: -8%; right: -8%; top: calc(24px + var(--w) * .56); }
+  .lc-photo .surface { height: 10px; background: radial-gradient(circle at 10px -3px, transparent 9px, rgba(255, 255, 255, .8) 10px, transparent 12px) 0 0 / 20px 10px repeat-x; animation: lc-clapote 1.2s linear infinite; }
+  @keyframes lc-clapote { to { background-position: 20px 0; } }
+  .lc-photo .rond { height: 22px; margin-top: -6px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7); opacity: 0; animation: lc-rond 3.2s 1.7s infinite ease-out; }
+  @keyframes lc-rond { 0%, 40% { opacity: 0; transform: scale(.7); } 52% { opacity: .7; transform: scale(.85); } 75%, 100% { opacity: 0; transform: scale(1.2); } }
   @media (prefers-reduced-motion: reduce) { .lancement * { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 </style>
 </head>
@@ -320,6 +338,11 @@
     <text x="332" y="722" text-anchor="middle" font-family="DM Sans, Arial" font-weight="700" font-size="11" fill="#e6fbff" opacity=".85">Région Guadeloupe</text>
     <g class="lc-oiseaux" fill="none" stroke="#2b3a42" stroke-width="2" stroke-linecap="round"><path d="M300 300 q6 -6 12 0 q6 -6 12 0"/><path d="M340 330 q5 -5 10 0 q5 -5 10 0"/></g>
   </svg>
+  <!-- photo : ihm/img/president.jpg ; sans fichier, rien ne s'affiche -->
+  <div class="lc-photo" id="lc-photo">
+    <div class="eau"><div class="cadre"><img src="img/president.jpg" alt="" onerror="document.getElementById('lc-photo').remove()"></div></div>
+    <div class="rond"></div><div class="surface"></div>
+  </div>
   <div class="lc-texte">
     <div class="nom">Kaz Octroi</div>
     <div class="accroche">Payez <span>0 % d’octroi de mer</span> sur vos imports.</div>
@@ -759,7 +782,7 @@ restaurer();
   l.classList.remove('cache');
   let fait = false;
   const finir = () => { if (fait) return; fait = true; l.classList.add('fin'); setTimeout(() => l.remove(), 460); };
-  const t = setTimeout(finir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1500 : 4600);
+  const t = setTimeout(finir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1500 : 5600);
   l.addEventListener('click', () => { clearTimeout(t); finir(); });
 })();
 

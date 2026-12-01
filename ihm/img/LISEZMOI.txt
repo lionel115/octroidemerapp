@@ -1,0 +1,6 @@
+Photo de l'écran de lancement
+
+Déposer ici la photo du président de la Région sous le nom president.jpg (ou president.png),
+de préférence carrée, au moins 400 x 400 px.
+Elle apparaît dans un médaillon qui flotte dans la rade, sur l'écran de lancement de l'application.
+Sans fichier, le médaillon ne s'affiche pas.

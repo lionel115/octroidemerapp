@@ -257,6 +257,16 @@ def service_worker():
     return FileResponse(IHM / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache"})
 
 
+PHOTOS = {"president.jpg", "president.png"}
+
+
+@app.get("/img/{nom}", include_in_schema=False)
+def photo(nom: str):
+    if nom not in PHOTOS or not (IHM / "img" / nom).is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(IHM / "img" / nom)
+
+
 @app.get("/icons/{nom}", include_in_schema=False)
 def icone(nom: str):
     if nom not in ICONES:
