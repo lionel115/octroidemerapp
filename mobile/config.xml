@@ -22,6 +22,10 @@
         <preference name="Scheme" value="http" />
         <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/android/splash.png" />
         <preference name="AndroidWindowSplashScreenBackground" value="#7FD3EE" />
+        <!-- l'écran système disparaît dès que la page est prête : l'animation prend le relais -->
+        <preference name="AutoHideSplashScreen" value="true" />
+        <preference name="SplashScreenDelay" value="0" />
+        <preference name="FadeSplashScreenDuration" value="200" />
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
             <application android:usesCleartextTraffic="true" />
         </edit-config>

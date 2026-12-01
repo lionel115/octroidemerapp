@@ -263,11 +263,11 @@
   .lancement { position: fixed; inset: 0; z-index: 200; overflow: hidden; cursor: pointer; background: #cdeffa; transition: opacity .45s; }
   .lancement.fin { opacity: 0; }
   .lancement svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lc-cargo { animation: lc-cargo 1.4s cubic-bezier(.2, .7, .3, 1) both; }
+  .lc-cargo { animation: lc-cargo 2.2s .2s cubic-bezier(.2, .7, .3, 1) both; }
   @keyframes lc-cargo { from { transform: translateX(340px); } }
-  .lc-boite { animation: lc-boite .6s 1.35s ease-in-out both; }
+  .lc-boite { animation: lc-boite .9s 2.5s ease-in-out both; }
   @keyframes lc-boite { to { transform: translate(-78px, -52px); } }
-  .lc-bras { transform-origin: 62px 40px; animation: lc-bras .6s 1.35s ease-in-out both; }
+  .lc-bras { transform-origin: 62px 40px; animation: lc-bras .9s 2.5s ease-in-out both; }
   @keyframes lc-bras { to { transform: rotate(-3deg); } }
   .lc-reflet { animation: lc-reflet 2.2s infinite ease-in-out; }
   @keyframes lc-reflet { 0%, 100% { transform: translateX(-14px); opacity: .3; } 50% { transform: translateX(14px); opacity: .85; } }
@@ -276,10 +276,10 @@
   .lc-oiseaux { animation: lc-vol 6s linear both; }
   @keyframes lc-vol { to { transform: translate(-120px, -18px); } }
   .lc-texte { position: absolute; left: 0; right: 0; top: 11%; text-align: center; color: #0b3d5c; padding: 0 24px; }
-  .lc-texte .nom { font-family: var(--titre); font-weight: 800; font-size: clamp(40px, 11vw, 64px); letter-spacing: -0.02em; line-height: 1; animation: lc-monte .5s .45s ease-out both; }
-  .lc-texte .accroche { font-family: var(--titre); font-weight: 800; font-size: clamp(21px, 5.6vw, 30px); line-height: 1.1; margin-top: 14px; animation: lc-monte .5s .75s ease-out both; }
+  .lc-texte .nom { font-family: var(--titre); font-weight: 800; font-size: clamp(40px, 11vw, 64px); letter-spacing: -0.02em; line-height: 1; animation: lc-monte .6s .7s ease-out both; }
+  .lc-texte .accroche { font-family: var(--titre); font-weight: 800; font-size: clamp(21px, 5.6vw, 30px); line-height: 1.1; margin-top: 14px; animation: lc-monte .6s 1.2s ease-out both; }
   .lc-texte .accroche span { color: #0a8f6a; }
-  .lc-texte .sous { font-size: 15px; font-weight: 500; margin-top: 8px; opacity: .85; animation: lc-monte .5s 1s ease-out both; }
+  .lc-texte .sous { font-size: 15px; font-weight: 500; margin-top: 8px; opacity: .85; animation: lc-monte .6s 1.6s ease-out both; }
   @keyframes lc-monte { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { .lancement * { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 </style>
@@ -759,7 +759,7 @@ restaurer();
   l.classList.remove('cache');
   let fait = false;
   const finir = () => { if (fait) return; fait = true; l.classList.add('fin'); setTimeout(() => l.remove(), 460); };
-  const t = setTimeout(finir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 2600);
+  const t = setTimeout(finir, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1500 : 4600);
   l.addEventListener('click', () => { clearTimeout(t); finir(); });
 })();
 
