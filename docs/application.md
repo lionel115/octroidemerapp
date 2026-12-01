@@ -8,6 +8,16 @@ Le site existe sous trois formes d'application, en plus de la page web.
 | Application Android (`KazOctroi.apk`, Cordova) | un téléphone Android, l'API tournant sur un PC du même Wi-Fi ou sur un serveur | installer l'APK construit par GitHub |
 | Application Windows (`KazOctroi.exe`) | un PC Windows, sans rien installer | lancer l'exe : l'API démarre et le site s'ouvre dans sa fenêtre |
 
+## Ce qui change dans une application
+
+Le site est le même partout, mais quelques éléments ne s'activent que lorsqu'il est lancé comme une application (PWA installée ou APK Android) :
+
+- **Écran de lancement** : un cargo entre dans la rade, la grue soulève un conteneur, avec le nom et l'accroche « Payez 0 % d'octroi de mer sur vos imports ». Il dure 5,6 s et disparaît dès qu'on appuie dessus. Il ne s'affiche pas sur le site web, ni quand on revient d'une autre application.
+- **Photo** : si un fichier `ihm/img/president.jpg` (ou `.png`) est présent, il flotte dans la rade sur l'écran de lancement. Sans fichier, rien ne s'affiche. L'API ne sert que ces deux noms de fichier (`/img/president.jpg`, `/img/president.png`).
+- **Reprise** : la dernière recherche est enregistrée dans le stockage local à chaque saisie, à chaque défilement et quand l'application passe en arrière-plan. Si Android ferme l'application pour libérer de la mémoire, on la retrouve à la même page à la réouverture.
+
+Ces deux derniers points (deuxième page, reprise) valent aussi pour le site web.
+
 ## 1. Application web installable (PWA)
 
 Ajoutés au site :
@@ -51,6 +61,9 @@ Le dossier `mobile/` contient le projet Cordova :
 - `preparer.js` : copie le site (`ihm/`) dans `www/` et y ajoute `config.js` ;
 - `src/config.js` : au premier lancement, demande l'adresse de l'API, la teste, puis la garde en mémoire. Un bouton « Serveur » permet de la changer ;
 - `res/android/` : les icônes et l'écran de démarrage.
+- le plugin `cordova-plugin-statusbar` : la barre d'état (heure, batterie) est bleu ciel pendant l'écran de lancement, puis marron comme le haut du site.
+
+Le bouton retour d'Android ferme la fenêtre de réglage du serveur si elle est ouverte, sinon ramène de la page résultat au formulaire, sinon quitte l'application.
 
 L'API Python ne tourne pas sur le téléphone : l'application l'appelle sur le réseau. C'est pour cela que l'API accepte les appels venant d'une autre origine (CORS, en lecture seule).
 

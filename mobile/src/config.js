@@ -83,7 +83,21 @@
 
   // Bouton retour d'Android : ferme la fenêtre de réglage, sinon revient au formulaire,
   // sinon quitte l'application (la page est mémorisée pour la prochaine ouverture).
+  // Barre d'état : bleu ciel (texte sombre) pendant l'écran de lancement, puis marron (texte clair) comme le site.
+  function barreSite() {
+    if (!window.StatusBar) return;
+    StatusBar.backgroundColorByHexString('#2A1A10');
+    StatusBar.styleLightContent();
+  }
+  window.addEventListener('kaz:lancement-fini', barreSite);
+
   document.addEventListener('deviceready', function () {
+    if (window.StatusBar) {
+      if (document.getElementById('lancement')) {
+        StatusBar.backgroundColorByHexString('#7FD3EE');
+        StatusBar.styleDefault();
+      } else barreSite();
+    }
     document.addEventListener('backbutton', function (e) {
       e.preventDefault();
       var fond = document.querySelector('.reglage-fond');

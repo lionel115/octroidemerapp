@@ -1,4 +1,4 @@
-"""Kaz Octroi — API des exonérations d'octroi de mer (Guadeloupe).
+"""Kaz Octroi : API des exonérations d'octroi de mer (Guadeloupe).
 
 Lancement :  uvicorn api.main:app --reload
 Documentation interactive : http://127.0.0.1:8000/docs  (OpenAPI : /openapi.json)
@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from api import service, sirene
 
 app = FastAPI(
-    title="Kaz Octroi — API exonérations d'octroi de mer",
+    title="Kaz Octroi : API des exonérations d'octroi de mer",
     version="1.0.0",
     description=("Prototype M2 MIAGE. À partir des délibérations de la Région Guadeloupe et du tarif d'octroi de mer "
                  "2024, indique si une entreprise est éligible, si un bien est exonéré et combien l'entreprise "

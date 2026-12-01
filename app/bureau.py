@@ -80,7 +80,7 @@ def main():
 
     import webbrowser
     webbrowser.open(url)
-    print(f"Application lancée sur {url} — fermer cette fenêtre pour arrêter.")
+    print(f"Application lancée sur {url}. Fermer cette fenêtre pour arrêter.")
     try:
         while True:
             time.sleep(1)

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Kaz Octroi — API exonérations d'octroi de mer",
+    "title": "Kaz Octroi : API des exonérations d'octroi de mer",
     "description": "Prototype M2 MIAGE. À partir des délibérations de la Région Guadeloupe et du tarif d'octroi de mer 2024, indique si une entreprise est éligible, si un bien est exonéré et combien l'entreprise perd sans dossier.\n\n**Estimation indicative. L'exonération n'est acquise qu'après dépôt d'un dossier auprès de la Région AVANT le dédouanement, puis présentation de l'attestation d'exonération en douane. L'octroi de mer régional (OMR) reste dû dans tous les cas.**",
     "version": "1.0.0"
   },

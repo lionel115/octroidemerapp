@@ -1,4 +1,4 @@
-# Kaz Octroi — Projet 2 M2 MIAGE
+# Kaz Octroi, projet 2 M2 MIAGE
 
 **Kaz Octroi** indique à un importateur guadeloupéen s'il peut être exonéré d'octroi de mer, sur quels biens et pour combien.
 
@@ -13,10 +13,10 @@
 
 ## Avancement
 
-- [x] J1 — Extraction : script + CSV
-- [x] J2 — Modèle : MCD, MLD, base SQLite chargée
-- [x] J3 — API (3 routes) + site branché
-- [x] J4 — Finalisation : bonus historique, README, soutenance
+- [x] J1 : Extraction : script + CSV
+- [x] J2 : Modèle : MCD, MLD, base SQLite chargée
+- [x] J3 : API (3 routes) + site branché
+- [x] J4 : Finalisation : bonus historique, README, soutenance
 
 ## Lancer
 
@@ -42,7 +42,7 @@ db/           schema.sql, load.py, requete_unique.sql
 api/          FastAPI : main.py (routes), service.py (règles), sirene.py (API Recherche d'entreprises)
 tests/        cas de test du sujet + tests du bonus
 docs/         MCD, modele.md, api.md, application.md, openapi.json, resultats_tests.txt
-ihm/          le site (servi par l'API), installable en application (PWA)
+ihm/          le site (servi par l'API), installable en application (PWA) ; ihm/img/ : photo de l'écran de lancement
 app/          application Windows : bureau.py + construire_exe.py
 mobile/       application Android (Cordova), construite par GitHub Actions
 ```
@@ -85,9 +85,19 @@ Le modèle du J2 le permettait déjà, puisque `modification` garde chaque abrog
 
 Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « Le 03/11/2026, CP/25-456 est en vigueur (jusqu'au 31/01/2027, grâce à la prorogation par CP/26-220). Sans CP/26-220, elle aurait expiré le 31/07/2026. »
 
+## Le site
+
+1. On saisit un SIREN ou un SIRET (le code NC, la valeur CAF et la date sont facultatifs).
+2. Si l'entreprise n'est pas éligible, la raison s'affiche sous le formulaire et on s'arrête là.
+3. Si elle est éligible, une animation verte l'annonce, puis une deuxième page s'ouvre : les produits exonérés pour son activité, un champ de valeur CAF par produit avec le total de l'économie, les délibérations et les démarches. « ← Nouvelle recherche » (ou le bouton retour) ramène au formulaire.
+
+La recherche en cours est gardée dans le navigateur (7 jours) : si on ferme l'onglet ou l'application, on retrouve la même page, les mêmes valeurs saisies et la même position.
+
 ## Application
 
-Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\KazOctroi\KazOctroi.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Une application Android (Cordova) est construite automatiquement par GitHub : l'APK se télécharge dans l'onglet Actions. Le détail est dans `docs/application.md`.
+Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\KazOctroi\KazOctroi.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Une application Android (Cordova) est construite automatiquement par GitHub : l'APK se télécharge dans l'onglet Actions.
+
+Dans l'application installée, un écran de lancement animé s'affiche à l'ouverture (5,6 s, un appui le passe). Sur Android, le bouton retour ramène au formulaire et la barre d'état prend les couleurs de l'application. Le détail est dans `docs/application.md`.
 
 ## Limites connues
 

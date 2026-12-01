@@ -518,7 +518,7 @@ def main():
     for a in anomalies:
         par_type[a[1]].append(a)
     for t, lst in sorted(par_type.items(), key=lambda x: -len(x[1])):
-        r.append(f"| {t} | {len(lst)} | {lst[0][0]} — {lst[0][2][:90]} |")
+        r.append(f"| {t} | {len(lst)} | {lst[0][0]} : {lst[0][2][:90]} |")
     Path(out.parent / "rapport_extraction.md").write_text("\n".join(r) + "\n", encoding="utf-8")
     print("\n".join(r[:40]), file=sys.stderr)
 

@@ -1,4 +1,4 @@
-// MCD (notation Merise) — rendu : dot -Tpng docs/mcd.dot -o docs/mcd.png
+// MCD (notation Merise). Rendu : dot -Tpng docs/mcd.dot -o docs/mcd.png
 graph MCD {
   graph [layout=neato, overlap=false, splines=true, sep="+12", fontname="Helvetica", pad=0.3, bgcolor=white];
   node  [fontname="Helvetica", fontsize=10];
