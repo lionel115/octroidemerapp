@@ -313,6 +313,159 @@
         }
       }
     },
+    "/deliberations/{numero}/historique": {
+      "get": {
+        "tags": [
+          "Historique"
+        ],
+        "summary": "Historique d'une délibération et statut à une date",
+        "description": "Chronologie d'une délibération : adoption, publication, entrée en vigueur, prorogations, abrogation, fin.\nAvec `date`, dit si elle était en vigueur, expirée, abrogée ou pas encore applicable ce jour-là.",
+        "operationId": "historique_deliberation_deliberations__numero__historique_get",
+        "parameters": [
+          {
+            "name": "numero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Numéro, ex. CP/25-456",
+              "examples": [
+                "CP/25-456"
+              ],
+              "title": "Numero"
+            },
+            "description": "Numéro, ex. CP/25-456"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Répondre « à telle date » (AAAA-MM-JJ ou JJ/MM/AAAA)",
+              "examples": [
+                "2026-11-03"
+              ],
+              "title": "Date"
+            },
+            "description": "Répondre « à telle date » (AAAA-MM-JJ ou JJ/MM/AAAA)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Délibération inconnue ou date invalide"
+          }
+        }
+      }
+    },
+    "/exonerations/historique": {
+      "get": {
+        "tags": [
+          "Historique"
+        ],
+        "summary": "Historique de l'exonération d'un bien",
+        "description": "Périodes pendant lesquelles le bien a été exonéré pour ce bénéficiaire (prorogations et abrogations comprises).",
+        "operationId": "historique_bien_exonerations_historique_get",
+        "parameters": [
+          {
+            "name": "code_nc",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "9018 12 00"
+              ],
+              "title": "Code Nc"
+            }
+          },
+          {
+            "name": "naf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "23.61Z"
+              ],
+              "title": "Naf"
+            }
+          },
+          {
+            "name": "categorie",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "examples": [
+                "ETAB_SANTE"
+              ],
+              "title": "Categorie"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Répondre « à telle date »",
+              "title": "Date"
+            },
+            "description": "Répondre « à telle date »"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Paramètre invalide"
+          }
+        }
+      }
+    },
     "/categories": {
       "get": {
         "tags": [
@@ -994,6 +1147,9 @@
     },
     {
       "name": "Simulation"
+    },
+    {
+      "name": "Historique"
     },
     {
       "name": "Référentiel"

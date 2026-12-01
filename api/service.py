@@ -405,3 +405,122 @@ def produits_entreprise(con, entreprise, date=None, code_nc=None, valeur_caf=Non
         res["note_categorie"] = ("Votre activité relève de la santé : la liste ci-dessous reprend les biens de la "
                                  "CP/25-456 (établissements et centres de santé). L'éligibilité est à confirmer auprès de la Région.")
     return res
+
+
+# --------------------------------------------------------------------------- historique (bonus équipe 3)
+
+LIB_STATUT = {"EN_VIGUEUR": "en vigueur", "PAS_ENCORE": "pas encore en vigueur", "EXPIREE": "expirée",
+              "ABROGEE": "abrogée", "INCONNU": "inconnu"}
+
+
+def _statut(v, d):
+    """Statut d'une délibération (ligne de v_deliberation_vigueur) à la date d."""
+    if v["date_abrogation"] and d >= v["date_abrogation"]:
+        return "ABROGEE"
+    if not v["date_debut"]:
+        return "INCONNU"
+    if d < v["date_debut"]:
+        return "PAS_ENCORE"
+    if v["date_fin_effective"] and d > v["date_fin_effective"]:
+        return "EXPIREE"
+    return "EN_VIGUEUR"
+
+
+def historique_deliberation(con, numero, date=None):
+    """Chronologie d'une délibération et réponse « à telle date »."""
+    num = str(numero).upper().replace(" ", "")
+    d = con.execute("SELECT * FROM deliberation WHERE numero = ?", (num,)).fetchone()
+    if not d:
+        raise ErreurSaisie(f"Délibération inconnue : {numero!r} (ex. CP/25-456)")
+    v = con.execute("SELECT * FROM v_deliberation_vigueur WHERE numero = ?", (num,)).fetchone()
+    subies = con.execute("""SELECT m.*, s.date_seance FROM modification m JOIN deliberation s ON s.numero = m.source
+                            WHERE m.cible = ? ORDER BY m.date_effet""", (num,)).fetchall()
+    faites = con.execute("SELECT * FROM modification WHERE source = ? ORDER BY cible", (num,)).fetchall()
+
+    ev = []
+    if d["date_seance"]:
+        ev.append(dict(date=d["date_seance"], type="ADOPTION", texte=f"Adoptée en séance ({d['organe']})."))
+    if d["date_publication"]:
+        ev.append(dict(date=d["date_publication"], type="PUBLICATION", texte="Publiée sur le site de la Région."))
+    if d["date_debut"]:
+        ev.append(dict(date=d["date_debut"], type="ENTREE_EN_VIGUEUR", texte="Entre en vigueur."))
+    for m in subies:
+        if m["type"] == "PROROGATION":
+            ev.append(dict(date=m["date_effet"], type="PROROGATION", par=m["source"],
+                           texte=f"Prorogée par {m['source']} : fin repoussée au {fmt_date(m['nouvelle_date_fin'])}."))
+        else:
+            ev.append(dict(date=m["date_effet"], type="ABROGATION", par=m["source"],
+                           texte=f"Abrogée par {m['source']}."))
+    for m in faites:
+        verbe = "Proroge" if m["type"] == "PROROGATION" else "Abroge"
+        ev.append(dict(date=m["date_effet"], type=f"{m['type']}_EMISE", cible=m["cible"],
+                       texte=f"{verbe} {m['cible']}" + (f" jusqu'au {fmt_date(m['nouvelle_date_fin'])}." if m["nouvelle_date_fin"] else ".")))
+    if d["date_fin"]:
+        fin_txt = "Fin initialement prévue." if v["prorogee_par"] else "Fin d'application."
+        ev.append(dict(date=d["date_fin"], type="FIN_INITIALE", texte=fin_txt))
+    if v["prorogee_par"]:
+        ev.append(dict(date=v["date_fin_effective"], type="FIN_EFFECTIVE", texte="Fin d'application après prorogation."))
+    ordre = ["ADOPTION", "PUBLICATION", "ENTREE_EN_VIGUEUR", "ABROGATION_EMISE", "PROROGATION_EMISE",
+             "PROROGATION", "ABROGATION", "FIN_INITIALE", "FIN_EFFECTIVE"]
+    ev.sort(key=lambda e: (e["date"] or "9999", ordre.index(e["type"])))
+
+    rep = None
+    if date:
+        dd = norm_date(date)
+        st = _statut(v, dd)
+        phrases = {
+            "EN_VIGUEUR": f"Le {fmt_date(dd)}, {num} est en vigueur"
+                          + (f" (jusqu'au {fmt_date(v['date_fin_effective'])}"
+                             + (f", grâce à la prorogation par {v['prorogee_par']}" if v["prorogee_par"] and d["date_fin"] and dd > d["date_fin"] else "")
+                             + ")." if v["date_fin_effective"] else ", sans date de fin."),
+            "PAS_ENCORE": f"Le {fmt_date(dd)}, {num} n'est pas encore en vigueur (elle s'applique à partir du {fmt_date(v['date_debut'])}).",
+            "EXPIREE": f"Le {fmt_date(dd)}, {num} a expiré (fin le {fmt_date(v['date_fin_effective'])}"
+                       + (f", prorogation par {v['prorogee_par']} comprise" if v["prorogee_par"] else "") + ").",
+            "ABROGEE": f"Le {fmt_date(dd)}, {num} n'est plus applicable : abrogée par {v['abrogee_par']} le {fmt_date(v['date_abrogation'])}.",
+            "INCONNU": f"Le {fmt_date(dd)}, le statut de {num} est inconnu : son texte n'est pas dans le corpus "
+                       f"(seule son abrogation au {fmt_date(v['date_abrogation'])} est connue).",
+        }
+        rep = dict(date=dd, statut=st, libelle=LIB_STATUT[st], phrase=phrases[st])
+        # si la réponse dépend d'une prorogation, on le dit aussi pour la date d'avant
+        if v["prorogee_par"] and d["date_fin"] and st == "EN_VIGUEUR" and dd > d["date_fin"]:
+            rep["sans_prorogation"] = f"Sans {v['prorogee_par']}, elle aurait expiré le {fmt_date(d['date_fin'])}."
+
+    nb = con.execute("SELECT COUNT(*) FROM exoneration WHERE numero = ?", (num,)).fetchone()[0]
+    return dict(numero=num, organe=d["organe"], nature=d["nature"], objet=d["objet"],
+                texte_disponible=d["fichier"] is not None, nb_lignes=nb,
+                date_debut=v["date_debut"], date_fin_initiale=v["date_fin_initiale"], date_fin_effective=v["date_fin_effective"],
+                prorogee_par=v["prorogee_par"], abrogee_par=v["abrogee_par"], date_abrogation=v["date_abrogation"],
+                evenements=ev, a_la_date=rep)
+
+
+def historique_bien(con, code_nc, naf=None, categorie=None, date=None):
+    """Périodes pendant lesquelles un bien a été exonéré pour un bénéficiaire, toutes délibérations confondues."""
+    nc, _ = norm_nc(code_nc)
+    naf, cat = beneficiaire(con, naf, categorie)
+    rows = con.execute(SQL_CANDIDATES, dict(nc=nc, naf=naf, cat=cat)).fetchall()
+    periodes = []
+    for r in rows:
+        debut = max(x for x in (r["date_debut"], r["date_debut_ligne"]) if x) if (r["date_debut"] or r["date_debut_ligne"]) else None
+        fins = [x for x in (r["date_fin_effective"], r["date_fin_ligne"]) if x]
+        if r["date_abrogation"]:
+            ab = (dt.date.fromisoformat(r["date_abrogation"]) - dt.timedelta(days=1)).isoformat()
+            fins.append(ab)
+        fin = min(fins) if fins else None
+        periodes.append(dict(deliberation=r["numero"], beneficiaire=r["code_naf"] or r["categorie"],
+                             taux_applique=r["taux_applique"], date_debut=debut, date_fin=fin,
+                             prorogee_par=r["prorogee_par"], abrogee_par=r["abrogee_par"]))
+    periodes.sort(key=lambda p: (p["date_debut"] or "", p["deliberation"]))
+    rep = None
+    if date:
+        dd = norm_date(date)
+        actives = [p for p in periodes if (not p["date_debut"] or dd >= p["date_debut"]) and (not p["date_fin"] or dd <= p["date_fin"])]
+        if actives:
+            p = min(actives, key=lambda x: x["taux_applique"])
+            rep = dict(date=dd, exonere=True, deliberation=p["deliberation"],
+                       phrase=f"Le {fmt_date(dd)}, ce bien est exonéré par {p['deliberation']} au taux de {p['taux_applique']:g} %.")
+        else:
+            rep = dict(date=dd, exonere=False, deliberation=None,
+                       phrase=f"Le {fmt_date(dd)}, aucune délibération n'exonère ce bien pour ce bénéficiaire.")
+    return dict(code_nc=fmt_nc(nc), beneficiaire=naf or cat, periodes=periodes, a_la_date=rep,
+                limite="Les délibérations abrogées en août 2025 (annexe I d'AP/25-15) ne sont connues que par leur numéro : "
+                       "les exonérations qu'elles accordaient avant cette date ne figurent pas ici.")

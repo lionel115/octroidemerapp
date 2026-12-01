@@ -19,7 +19,7 @@ app = FastAPI(
     description=("Prototype M2 MIAGE. À partir des délibérations de la Région Guadeloupe et du tarif d'octroi de mer "
                  "2024, indique si une entreprise est éligible, si un bien est exonéré et combien l'entreprise "
                  "perd sans dossier.\n\n**" + service.AVERTISSEMENT + "**"),
-    openapi_tags=[{"name": "Entreprise"}, {"name": "Exonération"}, {"name": "Simulation"}, {"name": "Référentiel"}],
+    openapi_tags=[{"name": "Entreprise"}, {"name": "Exonération"}, {"name": "Simulation"}, {"name": "Historique"}, {"name": "Référentiel"}],
 )
 con = service.connexion()
 IHM = Chemin(__file__).resolve().parent.parent / "ihm"
@@ -201,6 +201,33 @@ def deliberations():
                           FROM deliberation d JOIN v_deliberation_vigueur v ON v.numero = d.numero
                           ORDER BY d.date_seance""").fetchall()
     return [dict(r) for r in rows]
+
+
+@app.get("/deliberations/{numero:path}/historique", tags=["Historique"],
+         summary="Historique d'une délibération et statut à une date",
+         responses={422: {"description": "Délibération inconnue ou date invalide"}})
+def historique_deliberation(numero: str = Path(description="Numéro, ex. CP/25-456", examples=["CP/25-456"]),
+                            date: Optional[str] = Query(None, description="Répondre « à telle date » (AAAA-MM-JJ ou JJ/MM/AAAA)",
+                                                        examples=["2026-11-03"])):
+    """Chronologie d'une délibération : adoption, publication, entrée en vigueur, prorogations, abrogation, fin.
+    Avec `date`, dit si elle était en vigueur, expirée, abrogée ou pas encore applicable ce jour-là."""
+    try:
+        return service.historique_deliberation(con, numero, date)
+    except service.ErreurSaisie as exc:
+        _erreur(exc)
+
+
+@app.get("/exonerations/historique", tags=["Historique"], summary="Historique de l'exonération d'un bien",
+         responses={422: {"description": "Paramètre invalide"}})
+def historique_bien(code_nc: str = Query(examples=["9018 12 00"]),
+                    naf: Optional[str] = Query(None, examples=["23.61Z"]),
+                    categorie: Optional[str] = Query(None, examples=["ETAB_SANTE"]),
+                    date: Optional[str] = Query(None, description="Répondre « à telle date »")):
+    """Périodes pendant lesquelles le bien a été exonéré pour ce bénéficiaire (prorogations et abrogations comprises)."""
+    try:
+        return service.historique_bien(con, code_nc, naf, categorie, date)
+    except service.ErreurSaisie as exc:
+        _erreur(exc)
 
 
 @app.get("/categories", tags=["Référentiel"], summary="Catégories de bénéficiaires sans code NAF")

@@ -29,7 +29,7 @@ def anomalie(fichier, typ, detail):
     anomalies.append((fichier, typ, detail))
 
 
-# --------------------------------------------------------------------------- normalisation
+# normalisation
 
 def date_fr(txt):
     m = re.search(RE_DATE_FR, txt, re.I)
@@ -89,7 +89,7 @@ def taux(v):
         return None
 
 
-# --------------------------------------------------------------------------- en-tête délibération
+#  en-tête délibération
 
 def pdf_text(path):
     return subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True,
@@ -150,7 +150,7 @@ def nature(d):
     return "EXONERATION_SECTORIELLE"
 
 
-# --------------------------------------------------------------------------- tableaux des CP
+#  tableaux des CP
 
 def cell_naf(cell):
     """'23.61Z\\nFabrication d’éléments…' -> ('23.61Z', 'Fabrication d’éléments…')"""
@@ -271,7 +271,7 @@ def prorogations(d):
     return out
 
 
-# --------------------------------------------------------------------------- AP/25-15
+#  AP/25-15
 
 def traiter_ap(path, d, txt):
     f = path.name
@@ -339,7 +339,7 @@ def controle_annexe3(txt, lignes):
     return sum(attendu.values()), attendu - obtenu, obtenu - attendu
 
 
-# --------------------------------------------------------------------------- tarif Excel
+#  tarif Excel
 
 def tarif_excel(path):
     f = path.name
@@ -385,7 +385,7 @@ def tarif_excel(path):
     return dedup, titres
 
 
-# --------------------------------------------------------------------------- main
+#  main
 
 def ecrire(path, rows, cols):
     with open(path, "w", newline="", encoding="utf-8") as fh:

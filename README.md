@@ -4,19 +4,19 @@ Outil qui indique à un importateur guadeloupéen s'il peut être exonéré d'oc
 
 ## Équipe
 
-| Membre | Rôle |
-|---|---|
-| Maelle | Cheffe de projet |
-| Noah | Données (extraction) |
-| Lionel | Modèle de données |
-| Charles | API |
+| Membre | Rôle | Ce qu'il ou elle a fait |
+|---|---|---|
+| Maelle | Cheffe de projet | planning, cas de test, référente métier, soutenance |
+| Noah | Données | extraction des PDF, nettoyage du tarif, rapport des anomalies |
+| Lionel | Modèle | MCD, MLD, schéma SQL, chargement, requête unique |
+| Charles | API | routes FastAPI, appel à l'API Recherche d'entreprises, tests, bonus historique |
 
 ## Avancement
 
 - [x] J1 — Extraction : script + CSV
 - [x] J2 — Modèle : MCD, MLD, base SQLite chargée
 - [x] J3 — API (3 routes) + site branché
-- [ ] J4 — Finalisation
+- [x] J4 — Finalisation : bonus historique, README, soutenance
 
 ## Lancer
 
@@ -40,7 +40,7 @@ extraction/   script d'extraction
 data/csv/     CSV produits
 db/           schema.sql, load.py, requete_unique.sql
 api/          FastAPI : main.py (routes), service.py (règles), sirene.py (API Recherche d'entreprises)
-tests/        cas de test du sujet
+tests/        cas de test du sujet + tests du bonus
 docs/         MCD, modele.md, api.md, openapi.json, resultats_tests.txt
 ihm/          le site (servi par l'API)
 ```
@@ -68,4 +68,30 @@ Voir `docs/modele.md` et `docs/mcd.png`.
 
 Trois routes : éligibilité par SIREN, recherche d'exonération, simulation. Le fonctionnement, nos choix, les exemples et les limites sont dans `docs/api.md`.
 
-Les 8 cas de test du sujet passent (`docs/resultats_tests.txt`).
+Les 8 cas de test du sujet passent, sur 31 tests au total (`docs/resultats_tests.txt`).
+
+## Bonus équipe 3 : historique
+
+Le défi : retracer les abrogations (annexe I d'AP/25-15) et les prorogations (CP/26-220), et répondre « à telle date ».
+
+Le modèle du J2 le permettait déjà, puisque `modification` garde chaque abrogation et prorogation sans écraser les dates d'origine. Nous avons ajouté :
+
+- `GET /deliberations/{numero}/historique?date=…` : la chronologie (adoption, publication, entrée en vigueur, prorogation, fin prévue, fin réelle, abrogation) et le statut à la date demandée : en vigueur, pas encore en vigueur, expirée, abrogée ou inconnu ;
+- `GET /exonerations/historique?code_nc=…&naf=…&date=…` : les périodes pendant lesquelles un bien a été exonéré pour une activité ;
+- sur le site, un bloc « Historique » avec une frise et la réponse en une phrase ;
+- 6 tests.
+
+Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « Le 03/11/2026, CP/25-456 est en vigueur (jusqu'au 31/01/2027, grâce à la prorogation par CP/26-220). Sans CP/26-220, elle aurait expiré le 31/07/2026. »
+
+## Limites connues
+
+- **Tarif 2026 non fourni (limite non résolue).** La CP/26-606 modifie le tarif 2026, que nous n'avons pas. Nous l'appliquons par-dessus le tarif 2024 à partir du 01/11/2026. Pour les 60 codes NC 2025 absents du tarif 2024, l'économie n'est pas calculée.
+- **Lignes EX.** On retient le taux normal et on signale qu'un sous-cas dérogatoire existe, sans le choisir : il faudrait demander une caractéristique du bien.
+- **Date de début des CP.** Quand le texte ne la donne pas, on prend la date de publication.
+- **Établissements de santé.** Ils sont reconnus par leur NAF 86.xx, ce qui reste à confirmer par la Région.
+- **Délibérations abrogées.** On ne connaît que leur numéro et leur date d'abrogation. Avant le 01/08/2025, leur statut est « inconnu ».
+
+## Pour tester
+
+- Site : `522 754 852` (BETON PLUS, éligible), `269 710 877` (CH de Basse-Terre, santé), `983 502 774` (STELLARIUS, non éligible).
+- Historique : CP/25-456 au 03/11/2026 (en vigueur grâce à la prorogation), puis au 15/02/2027 (expirée) ; AP/23-30 au 01/09/2025 (abrogée).

@@ -176,3 +176,41 @@ def test_produits_sante_par_naf(sirene_fictif):
 
 def test_favicon():
     assert client.get("/favicon.svg").status_code == 200
+
+
+# ------------------------------------------------------------------ bonus équipe 3 : historique
+
+def test_historique_prorogation_a_la_date():
+    r = client.get("/deliberations/CP/25-456/historique", params={"date": "2026-11-03"}).json()
+    assert r["a_la_date"]["statut"] == "EN_VIGUEUR"
+    assert "CP/26-220" in r["a_la_date"]["phrase"] and "31/07/2026" in r["a_la_date"]["sans_prorogation"]
+    types = [e["type"] for e in r["evenements"]]
+    assert types.index("PROROGATION") < types.index("FIN_INITIALE") < types.index("FIN_EFFECTIVE")
+
+
+def test_historique_expiree_apres_prorogation():
+    r = client.get("/deliberations/CP/25-456/historique", params={"date": "15/02/2027"}).json()
+    assert r["a_la_date"]["statut"] == "EXPIREE"
+
+
+def test_historique_abrogation_annexe_1():
+    r = client.get("/deliberations/AP/23-30/historique", params={"date": "2025-09-01"}).json()
+    assert r["a_la_date"]["statut"] == "ABROGEE" and r["abrogee_par"] == "AP/25-15"
+    assert r["texte_disponible"] is False
+    ap = client.get("/deliberations/AP/25-15/historique").json()
+    assert sum(1 for e in ap["evenements"] if e["type"] == "ABROGATION_EMISE") == 7
+
+
+def test_historique_pas_encore():
+    r = client.get("/deliberations/CP/26-599/historique", params={"date": "2026-10-01"}).json()
+    assert r["a_la_date"]["statut"] == "PAS_ENCORE"
+
+
+def test_historique_bien_periodes():
+    r = client.get("/exonerations/historique", params={"code_nc": "90181200", "categorie": "ETAB_SANTE"}).json()
+    p = r["periodes"][0]
+    assert (p["deliberation"], p["date_debut"], p["date_fin"]) == ("CP/25-456", "2025-07-31", "2027-01-31")
+
+
+def test_historique_inconnue():
+    assert client.get("/deliberations/CP/99-999/historique").status_code == 422

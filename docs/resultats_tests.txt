@@ -23,4 +23,10 @@ tests/test_cas.py::test_produits_filtre_nc_et_caf PASSED
 tests/test_cas.py::test_produits_nc_non_exonere PASSED
 tests/test_cas.py::test_produits_sante_par_naf PASSED
 tests/test_cas.py::test_favicon PASSED
-============================== 25 passed in 0.53s ==============================
+tests/test_cas.py::test_historique_prorogation_a_la_date PASSED
+tests/test_cas.py::test_historique_expiree_apres_prorogation PASSED
+tests/test_cas.py::test_historique_abrogation_annexe_1 PASSED
+tests/test_cas.py::test_historique_pas_encore PASSED
+tests/test_cas.py::test_historique_bien_periodes PASSED
+tests/test_cas.py::test_historique_inconnue PASSED
+============================== 31 passed in 0.67s ==============================

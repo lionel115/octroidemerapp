@@ -65,6 +65,8 @@ La route renvoie l'OM dû sans dossier, l'OM dû avec dossier, le manque à gagn
 | `GET /entreprises/{siren}/produits` | Utilisée par le site : éligibilité, puis liste des produits exonérés pour l'activité, filtrable par code NC |
 | `GET /deliberations` | Liste des délibérations avec leur période de vigueur réelle |
 | `GET /categories` | Catégories de bénéficiaires sans NAF |
+| `GET /deliberations/{numero}/historique` | Bonus : chronologie d'une délibération et statut à une date |
+| `GET /exonerations/historique` | Bonus : périodes d'exonération d'un bien pour une activité |
 | `GET /` | Le site (`ihm/index.html`) |
 
 ## Comment l'API décide
@@ -102,7 +104,8 @@ Si plusieurs délibérations s'appliquent, on garde le taux le plus bas.
 - une simulation sur plusieurs lignes ;
 - le tarif modifié par la CP/26-606 ;
 - des saisies invalides ;
-- le parcours du site.
+- le parcours du site ;
+- le bonus historique (6 tests).
 
 Résultats : `docs/resultats_tests.txt`.
 
