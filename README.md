@@ -44,6 +44,7 @@ tests/        cas de test du sujet + tests du bonus
 docs/         MCD, modele.md, api.md, application.md, openapi.json, resultats_tests.txt
 ihm/          le site (servi par l'API), installable en application (PWA)
 app/          application Windows : bureau.py + construire_exe.py
+mobile/       application Android (Cordova), construite par GitHub Actions
 ```
 
 ## Extraction (J1)
@@ -86,7 +87,7 @@ Exemple : `GET /deliberations/CP/25-456/historique?date=2026-11-03` répond « L
 
 ## Application
 
-Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\OctroiDeMer\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Le détail est dans `docs/application.md`.
+Le site s'installe comme une application (bouton « Installer l'app », PWA). Il existe aussi en application Windows : `python app\construire_exe.py` produit `dist\OctroiDeMer\OctroiDeMer.exe`, qui lance l'API et ouvre le site dans sa propre fenêtre. Une application Android (Cordova) est construite automatiquement par GitHub : l'APK se télécharge dans l'onglet Actions. Le détail est dans `docs/application.md`.
 
 ## Limites connues
 

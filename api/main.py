@@ -8,6 +8,7 @@ from typing import List, Optional
 from pathlib import Path as Chemin
 
 from fastapi import FastAPI, HTTPException, Path, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -21,6 +22,8 @@ app = FastAPI(
                  "perd sans dossier.\n\n**" + service.AVERTISSEMENT + "**"),
     openapi_tags=[{"name": "Entreprise"}, {"name": "Exonération"}, {"name": "Simulation"}, {"name": "Historique"}, {"name": "Référentiel"}],
 )
+# l'application mobile (Cordova) appelle l'API depuis une autre origine : on l'autorise en lecture
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 con = service.connexion()
 IHM = Chemin(__file__).resolve().parent.parent / "ihm"
 

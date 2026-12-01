@@ -240,7 +240,7 @@
     <a class="logo" href="/"><img src="/favicon.svg" alt="">Simulateur d’exonération d’octroi de mer</a>
     <div class="top-droite">
       <button type="button" class="installer cache" id="installer">Installer l’app</button>
-      <a class="doc" href="/docs">Documentation API</a>
+      <a class="doc" id="lien-doc" href="/docs">Documentation API</a>
     </div>
   </div>
   <div class="hero">
@@ -316,6 +316,9 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
+// adresse de l'API : vide = même serveur que la page ; l'application mobile la règle dans config.js
+const API = (window.OCTROI_API || '').replace(/\/+$/, '');
+if (API) $('#lien-doc').href = API + '/docs';
 const eur = (n) => n == null ? '—' : n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const pct = (n) => n == null ? '?' : n.toLocaleString('fr-FR') + ' %';
 const frDate = (iso) => iso ? iso.split('-').reverse().join('/') : '';
@@ -333,8 +336,8 @@ function masquer(sel) { $(sel).classList.add('cache'); }
 
 async function api(url) {
   let r;
-  try { r = await fetch(url); }
-  catch (e) { throw new Error('Impossible de joindre le serveur. Vérifiez votre connexion, ou que l’API est bien lancée.'); }
+  try { r = await fetch(API + url); }
+  catch (e) { throw new Error('Impossible de joindre le serveur' + (API ? ' (' + API + ')' : '') + '. Vérifiez votre connexion, ou que l’API est bien lancée.'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const d = data.detail;
@@ -492,7 +495,7 @@ function ouvrir() {
 // ---------- 3. historique (bonus équipe 3)
 $('#btn-hist').addEventListener('click', () => voirHistorique(false));
 $('#h-num').addEventListener('keydown', (e) => { if (e.key === 'Enter') voirHistorique(false); });
-fetch('/deliberations').then((r) => r.json()).then((liste) => {
+fetch(API + '/deliberations').then((r) => r.json()).then((liste) => {
   $('#puces').innerHTML = liste.map((d) => `<button type="button" class="puce ${d.date_abrogation ? 'abrogee' : ''}"
       data-num="${esc(d.numero)}" aria-pressed="false" title="${esc(d.objet || '')}">${esc(d.numero)}</button>`).join('');
   document.querySelectorAll('.puce').forEach((b) => b.addEventListener('click', () => { $('#h-num').value = b.dataset.num; voirHistorique(false); }));
@@ -530,7 +533,7 @@ async function voirHistorique(defiler) {
   }
 }
 // ---------- application installable (PWA) et application de bureau
-if ('serviceWorker' in navigator && !window.pywebview) {
+if ('serviceWorker' in navigator && !window.pywebview && !window.cordova && !API) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 let invite = null;

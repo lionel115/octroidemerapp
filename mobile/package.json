@@ -1,0 +1,20 @@
+{
+  "name": "octroi-de-mer",
+  "displayName": "Octroi de mer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application Android (Cordova) du simulateur d'exonération d'octroi de mer",
+  "scripts": {
+    "preparer": "node preparer.js",
+    "apk": "node preparer.js && cordova build android --debug"
+  },
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^13.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ]
+  }
+}

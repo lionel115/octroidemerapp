@@ -1,10 +1,11 @@
 # Le site en application
 
-Le site existe sous deux formes d'application, en plus de la page web.
+Le site existe sous trois formes d'application, en plus de la page web.
 
 | Forme | Pour qui | Comment |
 |---|---|---|
 | Application web installable (PWA) | ordinateur ou téléphone, avec l'API joignable | bouton « Installer l'app » en haut du site |
+| Application Android (`OctroiDeMer.apk`, Cordova) | un téléphone Android, l'API tournant sur un PC du même Wi-Fi ou sur un serveur | installer l'APK construit par GitHub |
 | Application Windows (`OctroiDeMer.exe`) | un PC Windows, sans rien installer | lancer l'exe : l'API démarre et le site s'ouvre dans sa fenêtre |
 
 ## 1. Application web installable (PWA)
@@ -43,6 +44,34 @@ On obtient le dossier `dist\OctroiDeMer\`, qui contient `OctroiDeMer.exe` et ses
 
 **Antivirus.** Un exe construit avec PyInstaller n'est pas signé. Certains antivirus (Avast : « IDP.Generic ») le bloquent par précaution, même s'il est sain. C'est une fausse alerte connue de PyInstaller. Dans ce cas, restaurer le fichier depuis la quarantaine et ajouter le dossier `dist` aux exceptions. Au premier lancement, Windows peut aussi afficher « Windows a protégé votre ordinateur » : cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
 
-## Pourquoi pas Cordova ou Capacitor
+## 3. Application Android (Cordova)
 
-Ces outils emballent la page HTML dans une application mobile, mais pas l'API Python. L'application aurait besoin d'une API hébergée en ligne, et la construire demande le SDK Android. La PWA donne le même résultat pour l'utilisateur (une icône, une fenêtre à part) sans rien de plus, et l'exe couvre le cas d'un PC sans connexion au serveur.
+Le dossier `mobile/` contient le projet Cordova :
+- `config.xml` : nom, identifiant, icônes, écran de démarrage, accès réseau ;
+- `preparer.js` : copie le site (`ihm/`) dans `www/` et y ajoute `config.js` ;
+- `src/config.js` : au premier lancement, demande l'adresse de l'API, la teste, puis la garde en mémoire. Un bouton « Serveur » permet de la changer ;
+- `res/android/` : les icônes et l'écran de démarrage.
+
+L'API Python ne tourne pas sur le téléphone : l'application l'appelle sur le réseau. C'est pour cela que l'API accepte les appels venant d'une autre origine (CORS, en lecture seule).
+
+### Obtenir l'APK
+
+On ne le construit pas sur nos PC : il faudrait Android Studio et le SDK Android. GitHub le construit à chaque modification de `ihm/` ou de `mobile/` (`.github/workflows/apk-android.yml`) :
+1. sur GitHub, ouvrir l'onglet **Actions**, puis la dernière exécution **APK Android** ;
+2. en bas, dans **Artifacts**, télécharger **OctroiDeMer-apk** (un zip contenant `OctroiDeMer.apk`) ;
+3. pour une étiquette `v1.0`, l'APK est aussi joint à la **Release** du dépôt.
+
+Pour le construire soi-même, avec Android Studio installé : `cd mobile`, `npm install`, puis `npm run apk`.
+
+### L'utiliser
+
+1. Sur le PC, lancer l'API pour le réseau local : `python -m uvicorn api.main:app --host 0.0.0.0 --port 8000`. Si Windows le demande, autoriser l'accès au réseau privé.
+2. Noter l'adresse IPv4 du PC (`ipconfig`, par exemple 192.168.1.20).
+3. Sur le téléphone, connecté au même Wi-Fi : copier l'APK, l'ouvrir et autoriser l'installation depuis cette source.
+4. Au premier lancement, entrer `http://192.168.1.20:8000`, puis **Tester et enregistrer**.
+
+L'APK est une version de démonstration (« debug »), signée automatiquement. Pour le Play Store, il faudrait une version signée avec une clé propre au projet.
+
+### Limite
+
+Un réseau public (université, café) bloque souvent les appels entre appareils. Pour une démo fiable, utiliser un partage de connexion depuis le téléphone, ou une API hébergée sur un serveur.
